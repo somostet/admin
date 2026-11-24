@@ -221,6 +221,9 @@
         return H * 0.215;                        // cuadrado
     }
 
+    /* y de la línea de acento de la cabecera: debajo solo quedan la firma y la sección */
+    function cabeceraLineaY(u) { return u * 0.052 * 0.62 + u * 0.038; }
+
     function geomRejilla(W, H) {
         var u = unidad(W, H);
         var p = u * 0.052;
@@ -266,16 +269,20 @@
         };
     }
 
-    function geomHero(W, H) {
+    function geomHero(W, H, p) {
         var u = unidad(W, H);
-        var p = u * 0.052;
+        var m = u * 0.052;
         var hh = cabeceraAlto(W, H);
-        var area = { x: p, y: hh, w: W - 2 * p, h: H - hh - p * 0.9 };
+        /* al abrirse un cuadro el título grande se desvanece: el héroe sube a
+           ocupar esa franja, quedando justo debajo de la línea de acento */
+        var oculta = suave(clamp(((p || 0) - 0.35) / 0.30, 0, 1));
+        var yTop = lerp(hh, Math.min(hh, cabeceraLineaY(u) + u * 0.055), oculta);
+        var area = { x: m, y: yTop, w: W - 2 * m, h: H - yTop - m * 0.9 };
         var vertical = H > W * 1.12;
         if (vertical) {
             var imgH = area.h * 0.55;
             return {
-                u: u, p: p, hh: hh, area: area, vertical: vertical,
+                u: u, p: m, hh: hh, area: area, vertical: vertical,
                 img: { x: area.x, y: area.y, w: area.w, h: imgH },
                 txt: {
                     x: area.x,
@@ -287,7 +294,7 @@
         }
         var imgW = area.w * 0.56;
         return {
-            u: u, p: p, hh: hh, area: area, vertical: vertical,
+            u: u, p: m, hh: hh, area: area, vertical: vertical,
             img: { x: area.x, y: area.y, w: imgW, h: area.h },
             txt: {
                 x: area.x + imgW + u * 0.055,
@@ -353,7 +360,7 @@
         var p = u * 0.052;
         var hh = cabeceraAlto(W, H);
         var abre = est.p || 0;
-        var alphaTitulo = (1 - suave(Math.min(1, abre / 0.7))) * (0.90 + 0.10 * (est.entrada == null ? 1 : est.entrada));
+        var alphaTitulo = (1 - suave(Math.min(1, abre / 0.6))) * (0.90 + 0.10 * (est.entrada == null ? 1 : est.entrada));
 
         ctx.save();
         ctx.textBaseline = 'top';
@@ -418,28 +425,96 @@
         return lineas;
     }
 
-    function tituloAjustado(texto, x, y, maxW, maxH, peso, tamMax, tamMin, color) {
+    /* mide (sin dibujar) el cuerpo de letra que hace falta para que un bloque
+       entre en maxW × maxH, y si aun así sobra texto */
+    function mideBloque(texto, maxW, maxH, peso, tamMax, tamMin, interlineado) {
+        var factor = interlineado || 1.08;
         var tam = tamMax;
         var lineas = [];
         var lh = 0;
         for (var intento = 0; intento < 40; intento++) {
             ctx.font = peso + ' ' + tam + 'px ' + FUENTE;
-            lineas = parteTexto(texto, maxW, 6);
-            lh = tam * 1.08;
+            lineas = parteTexto(texto, maxW, 0);
+            lh = tam * factor;
             if (lineas.length * lh <= maxH || tam <= tamMin) break;
-            tam -= Math.max(1, tam * 0.06);
+            tam = Math.max(tamMin, tam - Math.max(1, tam * 0.06));
         }
         tam = Math.max(tamMin, tam);
         ctx.font = peso + ' ' + tam + 'px ' + FUENTE;
-        lineas = parteTexto(texto, maxW, 6);
-        lh = tam * 1.08;
+        lineas = parteTexto(texto, maxW, 0);
+        lh = tam * factor;
+        var caben = Math.max(1, Math.floor(maxH / lh));
+        return { tam: tam, lineas: lineas, lh: lh, caben: caben, recorta: lineas.length > caben };
+    }
+
+    function tituloAjustado(texto, x, y, maxW, maxH, peso, tamMax, tamMin, color) {
+        var m = mideBloque(texto, maxW, maxH, peso, tamMax, tamMin, 1.08);
+        var tope = Math.max(1, Math.min(6, m.caben));
+        var lineas = (m.recorta || m.lineas.length > tope) ? parteTexto(texto, maxW, tope) : m.lineas;
+        ctx.font = peso + ' ' + m.tam + 'px ' + FUENTE;
         ctx.fillStyle = color || ajustes.texto;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         lineas.forEach(function (linea, i) {
-            ctx.fillText(linea, x, y + i * lh);
+            ctx.fillText(linea, x, y + i * m.lh);
         });
-        return y + lineas.length * lh;
+        return y + lineas.length * m.lh;
+    }
+
+    /* texto de apoyo: crece si sobra sitio y se encoge si falta, en vez de
+       quedarse siempre con el mismo cuerpo y cortar con puntos suspensivos */
+    function textoAjustado(texto, x, y, maxW, maxH, peso, tamMax, tamMin, color) {
+        var m = mideBloque(texto, maxW, maxH, peso, tamMax, tamMin, 1.45);
+        var lineas = parteTexto(texto, maxW, m.caben);
+        ctx.font = peso + ' ' + m.tam + 'px ' + FUENTE;
+        ctx.fillStyle = color || ajustes.texto;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        lineas.forEach(function (linea, i) {
+            ctx.fillText(linea, x, y + i * m.lh);
+        });
+        return y + lineas.length * m.lh;
+    }
+
+    /* ¿cabe el contenido de un cuadro en su pantalla de héroe con el formato
+       actual? Se usa para avisar en el editor antes de grabar. */
+    function mideHero(i, hg) {
+        var c = cuadros[i];
+        if (!c) return { tituloRecorta: false, textoRecorta: false };
+        hg = hg || geomHero(lienzo.width, lienzo.height, 1);
+        var u = hg.u;
+        var t = hg.txt;
+        var titulo = c.titulo || ('Cuadro ' + (i + 1));
+        var mT = mideBloque(titulo, t.w, t.h * (hg.vertical ? 0.34 : 0.42),
+            '800', u * 0.070, u * 0.040, 1.08);
+        var lineasT = Math.min(6, mT.recorta ? mT.caben : mT.lineas.length);
+        var yFin = t.y + u * 0.062 + lineasT * mT.lh;
+        var yTexto = yFin + u * 0.035;
+        var altoTexto = (t.y + t.h - u * 0.028) - yTexto;
+        var textoRecorta = false;
+        if (c.texto) {
+            if (altoTexto <= u * 0.030) {
+                textoRecorta = true;
+            } else {
+                textoRecorta = mideBloque(c.texto, t.w, altoTexto,
+                    '400', u * 0.042, u * 0.023, 1.45).recorta;
+            }
+        }
+        /* el título también se corta en la rejilla si no cabe en dos líneas */
+        var recortaRejilla = false;
+        if (c.titulo) {
+            var g = geomRejilla(lienzo.width, lienzo.height);
+            var tamG = g.tituloTam;
+            var minG = tamG * 0.72;
+            var maxWG = g.celdaW * 0.96;
+            for (var k = 0; k < 20; k++) {
+                ctx.font = '600 ' + tamG + 'px ' + FUENTE;
+                if (parteTexto(c.titulo, maxWG, 0).length <= 2) break;
+                if (tamG <= minG) { recortaRejilla = true; break; }
+                tamG = Math.max(minG, tamG - Math.max(1, tamG * 0.06));
+            }
+        }
+        return { tituloRecorta: mT.recorta || recortaRejilla, textoRecorta: textoRecorta };
     }
 
     function cubrir(obj, r, zoom, alpha) {
@@ -530,16 +605,28 @@
 
         /* título bajo la portada */
         var titulo = c.titulo || ('Cuadro ' + (i + 1));
+        tituloCelda(titulo, celda, g, alpha);
+        ctx.restore();
+    }
+
+    function tituloCelda(texto, celda, g, alpha) {
+        var tam = g.tituloTam;
+        var min = g.tituloTam * 0.72;
+        var maxW = celda.w * 0.96;
+        for (var intento = 0; intento < 20; intento++) {
+            ctx.font = '600 ' + tam + 'px ' + FUENTE;
+            if (parteTexto(texto, maxW, 0).length <= 2 || tam <= min) break;
+            tam = Math.max(min, tam - Math.max(1, tam * 0.06));
+        }
         ctx.fillStyle = ajustes.texto;
         ctx.globalAlpha = alpha * 0.94;
-        ctx.font = '600 ' + g.tituloTam + 'px ' + FUENTE;
+        ctx.font = '600 ' + tam + 'px ' + FUENTE;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
-        var lineas = parteTexto(titulo, celda.w * 0.96, 2);
+        var lineas = parteTexto(texto, maxW, 2);
         for (var l = 0; l < lineas.length; l++) {
-            ctx.fillText(lineas[l], celda.x + celda.w / 2, celda.tituloY + l * g.tituloTam * 1.16);
+            ctx.fillText(lineas[l], celda.x + celda.w / 2, celda.tituloY + l * tam * 1.16);
         }
-        ctx.restore();
     }
 
     function dibujaImagenHero(i, r, est, hg) {
@@ -636,16 +723,12 @@
 
         /* texto */
         if (c.texto) {
-            var tamTexto = u * 0.028;
-            var lh = tamTexto * 1.45;
-            var maxLineas = Math.max(2, Math.floor((t.h - (yFin - t.y) - u * 0.10) / lh));
-            maxLineas = Math.min(maxLineas, hg.vertical ? 6 : 9);
-            ctx.font = '400 ' + tamTexto + 'px ' + FUENTE;
-            ctx.fillStyle = ajustes.suave;
-            var lineas = parteTexto(c.texto, t.w, maxLineas);
-            lineas.forEach(function (linea, k) {
-                ctx.fillText(linea, t.x, yFin + u * 0.035 + k * lh);
-            });
+            var yTexto = yFin + u * 0.035;
+            var altoTexto = (t.y + t.h - u * 0.028) - yTexto;
+            if (altoTexto > u * 0.030) {
+                textoAjustado(c.texto, t.x, yTexto, t.w, altoTexto,
+                    '400', u * 0.042, u * 0.023, ajustes.suave);
+            }
         }
 
         /* pie */
@@ -735,7 +818,7 @@
         fondo(W, H);
 
         var g = geomRejilla(W, H);
-        var hg = geomHero(W, H);
+        var hg = geomHero(W, H, est.p);
 
         /* rejilla */
         var alphaRejilla = (1 - suave(Math.min(1, est.p / 0.55))) * (0.90 + 0.10 * est.entrada);
@@ -774,16 +857,8 @@
             if (est.p < 0.35) {
                 var c = cuadros[est.idx];
                 ctx.save();
-                ctx.globalAlpha = (1 - suave(est.p / 0.35));
-                ctx.fillStyle = ajustes.texto;
-                ctx.font = '600 ' + g.tituloTam + 'px ' + FUENTE;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'top';
                 var titulo = c.titulo || ('Cuadro ' + (est.idx + 1));
-                var lineas = parteTexto(titulo, a.w * 0.96, 2);
-                for (var l = 0; l < lineas.length; l++) {
-                    ctx.fillText(lineas[l], a.x + a.w / 2, a.tituloY + l * g.tituloTam * 1.16);
-                }
+                tituloCelda(titulo, a, g, 1 - suave(est.p / 0.35));
                 ctx.restore();
             }
 
@@ -872,9 +947,11 @@
                 '<input type="file" class="d-none" id="reel-img-' + i + '" accept="image/*" data-img="' + i + '">' +
                 '<div class="reel-ficha-campos">' +
                 '<div class="reel-texto-campo"><input type="text" class="form-control" data-campo="titulo" data-i="' + i + '" maxlength="160" value="' + esc(c.titulo) + '" placeholder="Título del cuadro" aria-label="Título del cuadro ' + (i + 1) + '">' +
-                '<small class="reel-contador" data-contador="titulo" data-i="' + i + '">' + c.titulo.length + ' / 160 caracteres</small></div>' +
+                '<small class="reel-contador" data-contador="titulo" data-i="' + i + '">' + c.titulo.length + ' / 160 caracteres</small>' +
+                '<small class="reel-aviso" data-aviso="titulo" data-i="' + i + '" hidden><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> El título no cabe entero: se recortará en el vídeo.</small></div>' +
                 '<div class="reel-texto-campo"><textarea class="form-control" data-campo="texto" data-i="' + i + '" rows="5" maxlength="600" placeholder="Explica el cuadro con más detalle (opcional)" aria-label="Texto del cuadro ' + (i + 1) + '">' + esc(c.texto) + '</textarea>' +
-                '<small class="reel-contador" data-contador="texto" data-i="' + i + '">' + c.texto.length + ' / 600 caracteres</small></div>' +
+                '<small class="reel-contador" data-contador="texto" data-i="' + i + '">' + c.texto.length + ' / 600 caracteres</small>' +
+                '<small class="reel-aviso" data-aviso="texto" data-i="' + i + '" hidden><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> El texto no cabe entero: se recortará en el vídeo.</small></div>' +
                 '<div class="reel-ficha-media">' +
                 '<label class="btn btn-sm btn-outline-secondary" for="reel-video-' + i + '"><i class="fas fa-film" aria-hidden="true"></i> Vídeo</label>' +
                 '<input type="file" class="d-none" id="reel-video-' + i + '" accept="video/*" data-video="' + i + '">' +
@@ -890,6 +967,28 @@
                 '</div>';
         });
         lista.innerHTML = html;
+        actualizaAvisos();
+    }
+
+    /* marca las fichas cuyo título o texto se van a quedar cortos al grabar */
+    function actualizaAviso(i, hg) {
+        if (!lista || !lienzo || !cuadros[i]) return;
+        var m = mideHero(i, hg);
+        var aT = lista.querySelector('[data-aviso="titulo"][data-i="' + i + '"]');
+        if (aT) {
+            aT.hidden = !m.tituloRecorta;
+            if (m.tituloRecorta) aT.title = 'En el vídeo, el título se cortará con puntos suspensivos.';
+        }
+        var aX = lista.querySelector('[data-aviso="texto"][data-i="' + i + '"]');
+        if (aX) {
+            aX.hidden = !m.textoRecorta;
+            if (m.textoRecorta) aX.title = 'En el vídeo sobrará texto: acabará en puntos suspensivos.';
+        }
+    }
+
+    function actualizaAvisos() {
+        var hg = geomHero(lienzo.width, lienzo.height, 1);
+        cuadros.forEach(function (c, i) { actualizaAviso(i, hg); });
     }
 
     function pintaMiniatura(i) {
@@ -1031,6 +1130,7 @@
         if (infoSalida) infoSalida.textContent = w + ' × ' + h + ' · 30 fps';
         if (tActual > duracionTotal()) tActual = 0;
         pintar(tActual);
+        actualizaAvisos();
     }
 
     function sincronizaControles() {
@@ -1439,6 +1539,16 @@
         tActual = 0;
         pintar(0);
 
+        var recortes = 0;
+        cuadros.forEach(function (c, i) {
+            var m = mideHero(i);
+            if (m.tituloRecorta || m.textoRecorta) recortes++;
+        });
+        if (recortes) {
+            aviso('Hay ' + recortes + (recortes === 1 ? ' cuadro' : ' cuadros') +
+                ' con texto que no cabe entero; en el vídeo se verá cortado. Revísalo en la pestaña Cuadros.', 'warning');
+        }
+
         var conMusica = !!(musicaEl && musicaUrl && conectaAudio());
         var mime = eligeMime(conMusica);
         if (!mime) {
@@ -1623,6 +1733,7 @@
     selColumnas.addEventListener('change', function () {
         ajustes.columnas = parseInt(selColumnas.value, 10) || 3;
         pintar(tActual);
+        actualizaAvisos();
     });
     selVideo.addEventListener('change', function () {
         ajustes.usarVideo = selVideo.value !== '0';
@@ -1685,6 +1796,7 @@
         if (campo === 'titulo' || campo === 'texto') {
             var contador = lista.querySelector('[data-contador="' + campo + '"][data-i="' + i + '"]');
             if (contador) contador.textContent = el.value.length + ' / ' + (campo === 'titulo' ? 160 : 600) + ' caracteres';
+            actualizaAviso(i);
         }
         if (!grabando) pintar(tActual);
     });

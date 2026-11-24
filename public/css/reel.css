@@ -262,6 +262,29 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* aviso de texto que no cabe entero en el lienzo */
+.reel-aviso {
+    display: flex;
+    align-items: flex-start;
+    gap: .35rem;
+    margin-top: .15rem;
+    color: #ffcf7a;
+    font-size: .78rem;
+    line-height: 1.35;
+}
+
+.reel-aviso[hidden] {
+    display: none;
+}
+
+.reel-aviso i {
+    margin-top: .12rem;
+}
+
+:root[data-theme="light"] .reel-aviso {
+    color: #9a5b00;
+}
+
 .reel-ficha-campos .form-control:focus {
     background: var(--sh-input-bg);
     color: var(--sh-text);
