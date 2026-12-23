@@ -16,7 +16,8 @@
         formato: { w: 1080, h: 1080 },
         columnas: 3,
         usarVideo: true,
-        hold: 2.8,
+        ajuste: 'cover',
+        hold: 12,
         trans: 0.65,
         intro: 0.9,
         outro: 1.2,
@@ -73,6 +74,7 @@
     var selFormato = document.getElementById('reel-formato');
     var selColumnas = document.getElementById('reel-columnas');
     var selVideo = document.getElementById('reel-video-min');
+    var selAjuste = document.getElementById('reel-ajuste');
     var inpDuracion = document.getElementById('reel-duracion');
     var inpTransicion = document.getElementById('reel-transicion');
     var inpEntrada = document.getElementById('reel-entrada');
@@ -517,15 +519,77 @@
         return { tituloRecorta: mT.recorta || recortaRejilla, textoRecorta: textoRecorta };
     }
 
-    function cubrir(obj, r, zoom, alpha) {
+    /* Fondo desenfocado (opción «Contener con fondo desenfocado»): la propia
+       imagen o vídeo en modo cubrir, muy desenfocada, como fondo. Se calcula
+       en un lienzo pequeño (≈256 px) para no frenar la vista previa ni la
+       grabación; las imágenes fijas quedan en caché por tamaño. */
+    var lienzoBlurVivo = document.createElement('canvas');
+    var cacheBlurImg = (typeof WeakMap !== 'undefined') ? new WeakMap() : null;
+    var soportaFiltroBlur = (typeof ctx.filter === 'string');
+
+    function preparaBlur(obj, r, iw, ih, cv) {
+        var esc = Math.max(r.w / iw, r.h / ih) * 1.15;
+        var dw = iw * esc;
+        var dh = ih * esc;
+        var k = Math.min(1, 256 / Math.max(dw, dh));
+        var bw = Math.max(2, Math.round(dw * k));
+        var bh = Math.max(2, Math.round(dh * k));
+        var radio = Math.max(2, Math.round(Math.max(16, Math.min(r.w, r.h) / 20) * k));
+        var pad = radio * 2;
+        if (cv.width !== bw + pad * 2) cv.width = bw + pad * 2;
+        if (cv.height !== bh + pad * 2) cv.height = bh + pad * 2;
+        var c2 = cv.getContext('2d');
+        c2.setTransform(1, 0, 0, 1, 0, 0);
+        c2.clearRect(0, 0, cv.width, cv.height);
+        c2.save();
+        if (soportaFiltroBlur) c2.filter = 'blur(' + radio + 'px)';
+        c2.drawImage(obj, pad - bw * 0.08, pad - bh * 0.08, bw * 1.16, bh * 1.16);
+        c2.restore();
+        return { cv: cv, pad: pad, bw: bw, bh: bh, dw: dw, dh: dh };
+    }
+
+    function pintaFondoDesenfocado(obj, r) {
         var iw = obj.videoWidth || obj.naturalWidth || obj.width || 0;
         var ih = obj.videoHeight || obj.naturalHeight || obj.height || 0;
         if (!iw || !ih) return;
-        var s = Math.max(r.w / iw, r.h / ih) * (zoom || 1);
-        var dw = iw * s;
-        var dh = ih * s;
+        var esVideo = !!(obj.videoWidth && !obj.naturalWidth);
+        var clave = Math.round(r.w) + 'x' + Math.round(r.h);
+        var geo = null;
+        if (!esVideo && cacheBlurImg) {
+            var guardado = cacheBlurImg.get(obj);
+            if (guardado && guardado.clave === clave) {
+                geo = guardado.geo;
+            } else {
+                var cv = (guardado && guardado.cv) || document.createElement('canvas');
+                geo = preparaBlur(obj, r, iw, ih, cv);
+                cacheBlurImg.set(obj, { clave: clave, cv: cv, geo: geo });
+            }
+        } else {
+            geo = preparaBlur(obj, r, iw, ih, lienzoBlurVivo);
+        }
+        var ox = r.x + (r.w - geo.dw) / 2;
+        var oy = r.y + (r.h - geo.dh) / 2;
+        ctx.drawImage(geo.cv, geo.pad, geo.pad, geo.bw, geo.bh, ox, oy, geo.dw, geo.dh);
+    }
+
+    function cubrir(obj, r, zoom, alpha, modo) {
+        var iw = obj.videoWidth || obj.naturalWidth || obj.width || 0;
+        var ih = obj.videoHeight || obj.naturalHeight || obj.height || 0;
+        if (!iw || !ih) return;
         var anterior = ctx.globalAlpha;
         ctx.globalAlpha = anterior * (alpha == null ? 1 : alpha);
+        modo = modo || 'cover';
+        var s;
+        if (modo === 'blur') {
+            pintaFondoDesenfocado(obj, r);
+            s = Math.min(r.w / iw, r.h / ih) * (zoom || 1);
+        } else if (modo === 'contain') {
+            s = Math.min(r.w / iw, r.h / ih) * (zoom || 1);
+        } else {
+            s = Math.max(r.w / iw, r.h / ih) * (zoom || 1);
+        }
+        var dw = iw * s;
+        var dh = ih * s;
         ctx.drawImage(obj, r.x + (r.w - dw) / 2, r.y + (r.h - dh) / 2, dw, dh);
         ctx.globalAlpha = anterior;
     }
@@ -594,7 +658,7 @@
         rectRedondeado(ctx, r.x, r.y, r.w, r.h, radio);
         ctx.clip();
         var medio = medioDe(c);
-        if (medio) cubrir(medio, r, 1);
+        if (medio) cubrir(medio, r, 1, 1, ajustes.ajuste);
         else portadaVacia(i, r);
         ctx.restore();
 
@@ -653,12 +717,12 @@
             zoom = 1 + 0.035 * clamp(est.local / Math.max(0.001, ajustes.hold), 0, 1);
         }
         var medio = medioDe(c);
-        if (medio) cubrir(medio, r, zoom);
+        if (medio) cubrir(medio, r, zoom, 1, ajustes.ajuste);
         else portadaVacia(i, r);
 
         if (ajustes.usarVideo && c.video && c.video.readyState >= 2 && p > 0.30) {
             var aVideo = suave((p - 0.30) / 0.45);
-            cubrir(c.video, r, zoom, aVideo);
+            cubrir(c.video, r, zoom, aVideo, ajustes.ajuste);
         }
         ctx.restore();
 
@@ -1737,6 +1801,10 @@
     });
     selVideo.addEventListener('change', function () {
         ajustes.usarVideo = selVideo.value !== '0';
+        pintar(tActual);
+    });
+    if (selAjuste) selAjuste.addEventListener('change', function () {
+        ajustes.ajuste = selAjuste.value;
         pintar(tActual);
     });
 

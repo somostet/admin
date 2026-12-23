@@ -90,7 +90,8 @@
         animDetalle: 'linea',
         salidaTexto: 'subir',
         volVideo: 1,
-        bajarMusica: true
+        bajarMusica: true,
+        fundido: 0.25
     };
 
     var tActual = 0;
@@ -158,11 +159,13 @@
     var inpSalida = document.getElementById('rn-salida');
     var inpCierre = document.getElementById('rn-cierre');
     var inpZoom = document.getElementById('rn-zoom');
+    var inpFundido = document.getElementById('rn-fundido');
     var valDuracion = document.getElementById('rn-duracion-val');
     var valEntrada = document.getElementById('rn-entrada-val');
     var valSalida = document.getElementById('rn-salida-val');
     var valCierre = document.getElementById('rn-cierre-val');
     var valZoom = document.getElementById('rn-zoom-val');
+    var valFundido = document.getElementById('rn-fundido-val');
     var selAnimImg = document.getElementById('rn-anim-img');
     var selAnimTitulo = document.getElementById('rn-anim-titulo');
     var selAnimDetalle = document.getElementById('rn-anim-detalle');
@@ -320,7 +323,18 @@
             videoAudio: false,
             videoFuente: null,
             videoCache: null,
-            ajuste: ''
+            ajuste: '',
+            /* Presentación de la noticia en el reel:
+               'ficha'   = tarjeta de siempre (imagen arriba, texto abajo)
+               'portada' = imagen a pantalla completa con el texto encima
+               'video'   = vídeo original a pantalla completa con el texto encima */
+            modo: 'ficha',
+            /* Bandas negras (letterbox) detectadas en el vídeo: rectángulo
+               de imagen útil en píxeles del archivo; se recorta si recortarBandas */
+            videoRecorte: null,
+            recortarBandas: true,
+            videoRecorteListo: false,
+            videoProbeToken: 0
         };
     }
 
@@ -388,6 +402,46 @@
             u: u, p: p, barH: barH, area: area, vertical: false,
             img: imgH2, txt: txtH, safeBottom: safeBottom
         };
+    }
+
+    /* Caja de texto para las noticias a pantalla completa (portada / vídeo):
+       ocupa la franja inferior dejando libre la cabecera y la zona segura. */
+    function geoOverlay(geo, W, H) {
+        var u = geo.u;
+        var ratio = H / W;
+        var alto = H * (ratio > 1.6 ? 0.44 : (ratio > 1.05 ? 0.46 : 0.50));
+        var y = H - geo.safeBottom - u * 0.045 - alto;
+        var topMin = geo.barH + u * 0.05;
+        if (y < topMin) y = topMin;
+        var h = Math.max(u * 0.18, H - geo.safeBottom - u * 0.045 - y);
+        return {
+            u: u, p: geo.p, barH: geo.barH, area: geo.area, vertical: true,
+            img: geo.img,
+            txt: { x: geo.p, y: y, w: W - 2 * geo.p, h: h },
+            safeBottom: geo.safeBottom
+        };
+    }
+
+    function modoEfectivo(c) {
+        if (!c) return 'ficha';
+        if (c.modo === 'video') {
+            if (c.video) return 'video';
+            return c.img ? 'portada' : 'ficha';
+        }
+        if (c.modo === 'portada') return (c.img || c.video) ? 'portada' : 'ficha';
+        return 'ficha';
+    }
+
+    function aspectVideo(c) {
+        var v = c && c.video;
+        if (!v) return 0;
+        var w = v.videoWidth || 0;
+        var h = v.videoHeight || 0;
+        if (!w || !h) return 0;
+        var crop = cropActivo(c);
+        var cw = crop ? crop.w : w;
+        var ch = crop ? crop.h : h;
+        return ch > 0 ? cw / ch : 0;
     }
 
     /* ---------- tiempo ---------- */
@@ -616,21 +670,261 @@
     }
 
     /* ---------- imágenes ---------- */
-    function dibujaMedioAjustado(obj, r, modo, zoom, alpha) {
+    /* Fondo desenfocado (estilo «Contener con fondo desenfocado» de la página
+       Vídeo): la misma imagen o vídeo en modo cubrir, muy desenfocada, para
+       colocar encima el contenido entero. El desenfoque se calcula en un
+       lienzo pequeño (≈256 px) y se estira: el filtro no frena la vista previa
+       ni la grabación. Las imágenes fijas se guardan en caché por tamaño. */
+    var lienzoBlurVivo = document.createElement('canvas');
+    var cacheBlurImg = (typeof WeakMap !== 'undefined') ? new WeakMap() : null;
+    var soportaFiltroBlur = (typeof ctx.filter === 'string');
+
+    function preparaBlur(obj, r, iw, ih, cv, crop) {
+        var sx = crop ? crop.x : 0;
+        var sy = crop ? crop.y : 0;
+        var cw = crop ? crop.w : iw;
+        var ch = crop ? crop.h : ih;
+        var esc = Math.max(r.w / cw, r.h / ch) * 1.15;
+        var dw = cw * esc;
+        var dh = ch * esc;
+        var k = Math.min(1, 256 / Math.max(dw, dh));
+        var bw = Math.max(2, Math.round(dw * k));
+        var bh = Math.max(2, Math.round(dh * k));
+        var radio = Math.max(2, Math.round(Math.max(16, Math.min(r.w, r.h) / 20) * k));
+        var pad = radio * 2;
+        if (cv.width !== bw + pad * 2) cv.width = bw + pad * 2;
+        if (cv.height !== bh + pad * 2) cv.height = bh + pad * 2;
+        var c2 = cv.getContext('2d');
+        c2.setTransform(1, 0, 0, 1, 0, 0);
+        c2.clearRect(0, 0, cv.width, cv.height);
+        c2.save();
+        if (soportaFiltroBlur) c2.filter = 'blur(' + radio + 'px)';
+        c2.drawImage(obj, sx, sy, cw, ch, pad - bw * 0.08, pad - bh * 0.08, bw * 1.16, bh * 1.16);
+        c2.restore();
+        return { cv: cv, pad: pad, bw: bw, bh: bh, dw: dw, dh: dh };
+    }
+
+    function pintaFondoDesenfocado(obj, r, crop) {
         var iw = obj.videoWidth || obj.naturalWidth || obj.width || 0;
         var ih = obj.videoHeight || obj.naturalHeight || obj.height || 0;
         if (!iw || !ih) return;
+        var esVideo = !!(obj.videoWidth && !obj.naturalWidth);
+        var clave = Math.round(r.w) + 'x' + Math.round(r.h) +
+            (crop ? '|' + crop.x + ',' + crop.y + ',' + crop.w + ',' + crop.h : '');
+        var geo = null;
+        if (!esVideo && cacheBlurImg) {
+            var guardado = cacheBlurImg.get(obj);
+            if (guardado && guardado.clave === clave) {
+                geo = guardado.geo;
+            } else {
+                var cv = (guardado && guardado.cv) || document.createElement('canvas');
+                geo = preparaBlur(obj, r, iw, ih, cv, crop);
+                cacheBlurImg.set(obj, { clave: clave, cv: cv, geo: geo });
+            }
+        } else {
+            geo = preparaBlur(obj, r, iw, ih, lienzoBlurVivo, crop);
+        }
+        var ox = r.x + (r.w - geo.dw) / 2;
+        var oy = r.y + (r.h - geo.dh) / 2;
+        ctx.drawImage(geo.cv, geo.pad, geo.pad, geo.bw, geo.bh, ox, oy, geo.dw, geo.dh);
+    }
+
+    /* Recorte activo del vídeo de una noticia (si se detectaron bandas negras
+       y el interruptor sigue marcado). */
+    function cropActivo(c) {
+        if (!c || !c.videoRecorte) return null;
+        if (c.recortarBandas === false) return null;
+        var r = c.videoRecorte;
+        return (r.w > 0 && r.h > 0) ? r : null;
+    }
+
+    /* Detección local de bandas negras (letterbox) en los vídeos originales.
+       Muestrea tres fotogramas en un lienzo diminuto y mide las franjas
+       oscuras de arriba y abajo; si son simétricas y suficientemente altas,
+       guarda el rectángulo útil para recortarlas al dibujar (sin tocar el
+       archivo original). */
+    var canvasBandas = null;
+
+    function analizaFotogramaBandas(v) {
+        var vw = v.videoWidth || 0;
+        var vh = v.videoHeight || 0;
+        if (!vw || !vh) return null;
+        var cw = Math.min(160, vw);
+        var ch = Math.max(1, Math.round(vh * cw / vw));
+        if (!canvasBandas) canvasBandas = document.createElement('canvas');
+        if (canvasBandas.width !== cw || canvasBandas.height !== ch) {
+            canvasBandas.width = cw;
+            canvasBandas.height = ch;
+        }
+        var c2 = canvasBandas.getContext('2d');
+        var datos;
+        try {
+            c2.drawImage(v, 0, 0, cw, ch);
+            datos = c2.getImageData(0, 0, cw, ch).data;
+        } catch (e) { return null; }
+        var umbral = 28;
+        var util = function (x, y) {
+            var k = (y * cw + x) * 4;
+            return datos[k] > umbral || datos[k + 1] > umbral || datos[k + 2] > umbral;
+        };
+        var top = -1, bottom = -1;
+        var y, x, n;
+        for (y = 0; y < ch; y++) {
+            n = 0;
+            for (x = 0; x < cw; x++) if (util(x, y)) n++;
+            if (n >= Math.max(2, cw * 0.10)) { top = y; break; }
+        }
+        for (y = ch - 1; y >= 0; y--) {
+            n = 0;
+            for (x = 0; x < cw; x++) if (util(x, y)) n++;
+            if (n >= Math.max(2, cw * 0.10)) { bottom = y; break; }
+        }
+        if (top < 0 || bottom < 0 || bottom <= top) return null;
+        var barTop = top;
+        var barBot = ch - 1 - bottom;
+        if (barTop < ch * 0.015 || barBot < ch * 0.015) return null;
+        if (barTop + barBot > ch * 0.45) return null;
+        if (Math.abs(barTop - barBot) > Math.max(3, ch * 0.035)) return null;
+        return { top: barTop / ch, bottom: barBot / ch };
+    }
+
+    function detectaBandas(i) {
+        var c = noticias[i];
+        if (!c || !c.video || !c.videoUrl) return;
+        var token = ++c.videoProbeToken;
+        c.videoRecorte = null;
+        c.videoRecorteListo = false;
+        pintaInfoBandas(i);
+        var probe = document.createElement('video');
+        probe.muted = true;
+        probe.preload = 'auto';
+        probe.playsInline = true;
+        probe.setAttribute('playsinline', '');
+        var acabado = false;
+        function limpia() {
+            if (acabado) return;
+            acabado = true;
+            probe.onloadeddata = null;
+            probe.onseeked = null;
+            probe.onerror = null;
+            try { probe.pause(); } catch (e) { }
+            probe.removeAttribute('src');
+            try { probe.load(); } catch (e) { }
+        }
+        function finaliza(muestras, vw, vh) {
+            if (acabado) return;
+            limpia();
+            if (token !== c.videoProbeToken) return;
+            var tops = [], bots = [];
+            muestras.forEach(function (m) {
+                if (m) { tops.push(m.top); bots.push(m.bottom); }
+            });
+            var rect = null;
+            if (tops.length && tops.length >= Math.ceil(muestras.length * 0.6)) {
+                tops.sort(function (a, b) { return a - b; });
+                bots.sort(function (a, b) { return a - b; });
+                var t = tops[Math.floor(tops.length / 2)];
+                var b = bots[Math.floor(bots.length / 2)];
+                if (t > 0.015 && b > 0.015 && t + b < 0.45 && Math.abs(t - b) < 0.04) {
+                    var y0 = Math.round(t * vh);
+                    var y1 = Math.round((1 - b) * vh);
+                    var h = y1 - y0;
+                    if (h > vh * 0.5 && vw > 0) rect = { x: 0, y: y0, w: vw, h: h };
+                }
+            }
+            c.videoRecorte = rect;
+            c.videoRecorteListo = true;
+            pintaInfoBandas(i);
+            if (!grabando) pintar(tActual);
+        }
+        probe.onerror = function () {
+            if (acabado) return;
+            limpia();
+            if (token !== c.videoProbeToken) return;
+            c.videoRecorte = null;
+            c.videoRecorteListo = true;
+            pintaInfoBandas(i);
+            if (!grabando) pintar(tActual);
+        };
+        probe.onloadeddata = function () {
+            if (token !== c.videoProbeToken) { limpia(); return; }
+            var vw = probe.videoWidth || 0;
+            var vh = probe.videoHeight || 0;
+            var dur = isFinite(probe.duration) ? probe.duration : 0;
+            if (!vw || !vh) { finaliza([], 0, 0); return; }
+            var puntos = [];
+            if (dur > 0.5) {
+                puntos = [
+                    clamp(dur * 0.12, 0.05, dur - 0.05),
+                    dur * 0.5,
+                    clamp(dur * 0.82, 0.05, dur - 0.05)
+                ];
+            } else {
+                puntos = [0];
+            }
+            var muestras = [];
+            var idx = 0;
+            function toma() {
+                if (acabado) return;
+                if (token !== c.videoProbeToken) { limpia(); return; }
+                try { muestras.push(analizaFotogramaBandas(probe)); }
+                catch (e) { muestras.push(null); }
+                idx++;
+                if (idx >= puntos.length) { finaliza(muestras, vw, vh); return; }
+                try { probe.currentTime = puntos[idx]; }
+                catch (e) { finaliza(muestras, vw, vh); }
+            }
+            probe.onseeked = toma;
+            if (puntos[0] <= 0.001) {
+                toma();
+            } else {
+                try { probe.currentTime = puntos[0]; }
+                catch (e) { toma(); }
+            }
+        };
+        probe.src = c.videoUrl;
+    }
+
+    function textoBandas(c) {
+        if (!c || !c.video) return '';
+        if (!c.videoRecorteListo) return 'Analizando bandas negras…';
+        if (!c.videoRecorte) return 'Sin bandas negras';
+        var r = c.videoRecorte;
+        return (c.recortarBandas === false ? 'Bandas detectadas (' + r.w + '×' + r.h + ') · recorte desactivado'
+            : 'Bandas recortadas: ' + r.w + '×' + r.h);
+    }
+
+    function pintaInfoBandas(i) {
+        if (!lista) return;
+        var el = lista.querySelector('[data-video-bandas="' + i + '"]');
+        if (el) el.textContent = textoBandas(noticias[i]);
+    }
+
+    /* Dibuja obj dentro de r. `crop` (opcional) es el rectángulo de la imagen
+       original que se usa; permite quitar las bandas negras del vídeo sin
+       tocar el archivo. */
+    function dibujaMedioAjustado(obj, r, modo, zoom, alpha, crop) {
+        var iw = obj.videoWidth || obj.naturalWidth || obj.width || 0;
+        var ih = obj.videoHeight || obj.naturalHeight || obj.height || 0;
+        if (!iw || !ih) return;
+        var sx = 0, sy = 0, sw = iw, sh = ih;
+        if (crop && crop.w > 0 && crop.h > 0) {
+            sx = crop.x; sy = crop.y; sw = crop.w; sh = crop.h;
+        }
         ctx.save();
         ctx.globalAlpha = ctx.globalAlpha * (alpha == null ? 1 : alpha);
         var s;
-        if (modo === 'contain') {
-            s = Math.min(r.w / iw, r.h / ih);
+        if (modo === 'blur') {
+            pintaFondoDesenfocado(obj, r, crop);
+            s = Math.min(r.w / sw, r.h / sh) * (zoom || 1);
+        } else if (modo === 'contain') {
+            s = Math.min(r.w / sw, r.h / sh) * (zoom || 1);
         } else {
-            s = Math.max(r.w / iw, r.h / ih) * (zoom || 1);
+            s = Math.max(r.w / sw, r.h / sh) * (zoom || 1);
         }
-        var dw = iw * s;
-        var dh = ih * s;
-        ctx.drawImage(obj, r.x + (r.w - dw) / 2, r.y + (r.h - dh) / 2, dw, dh);
+        var dw = sw * s;
+        var dh = sh * s;
+        ctx.drawImage(obj, sx, sy, sw, sh, r.x + (r.w - dw) / 2, r.y + (r.h - dh) / 2, dw, dh);
         ctx.restore();
     }
 
@@ -721,6 +1015,8 @@
         /* si el vídeo todavía no tiene fotograma, se usa el último guardado */
         var medio = main || (!c.img && c.video ? c.videoCache : null);
         var soloVideo = !c.img && !!c.video;
+        var cropMedio = (medio === c.video) ? cropActivo(c) : null;
+        var cropVideo = cropActivo(c);
 
         if (modo === 'contain') {
             ctx.fillStyle = rgba(ajustes.caja, 0.75);
@@ -728,7 +1024,7 @@
             if (medio) {
                 ctx.save();
                 ctx.globalAlpha *= 0.20;
-                dibujaMedioAjustado(medio, r, 'cover', 1, 1);
+                dibujaMedioAjustado(medio, r, 'cover', 1, 1, cropMedio);
                 ctx.restore();
             }
         }
@@ -737,19 +1033,19 @@
             ctx.save();
             rectRedondeado(ctx, rMedio.x, rMedio.y, rMedio.w, rMedio.h, radio * 0.8);
             ctx.clip();
-            if (medio) dibujaMedioAjustado(medio, rMedio, 'cover', zoomCont, 1);
+            if (medio) dibujaMedioAjustado(medio, rMedio, 'cover', zoomCont, 1, cropMedio);
             else if (!soloVideo) portadaVacia(i, rMedio);
             if (c.img && c.video && c.video.readyState >= 2) {
                 var va = suave((entryP - 0.3) / 0.5);
-                if (va > 0.01) dibujaMedioAjustado(c.video, rMedio, 'cover', zoomCont, va);
+                if (va > 0.01) dibujaMedioAjustado(c.video, rMedio, 'cover', zoomCont, va, cropVideo);
             }
             ctx.restore();
         } else {
-            if (medio) dibujaMedioAjustado(medio, r, modo, zoomCont, 1);
+            if (medio) dibujaMedioAjustado(medio, r, modo, zoomCont, 1, cropMedio);
             else if (!soloVideo) portadaVacia(i, r);
             if (c.img && c.video && c.video.readyState >= 2) {
                 var va2 = suave((entryP - 0.3) / 0.5);
-                if (va2 > 0.01) dibujaMedioAjustado(c.video, r, modo, zoomCont, va2);
+                if (va2 > 0.01) dibujaMedioAjustado(c.video, r, modo, zoomCont, va2, cropVideo);
             }
         }
 
@@ -911,6 +1207,125 @@
         ctx.restore();
     }
 
+    function dibujaScrim(W, H, alpha) {
+        if (alpha <= 0.001) return;
+        ctx.save();
+        ctx.globalAlpha *= alpha;
+        var g = ctx.createLinearGradient(0, H * 0.22, 0, H);
+        g.addColorStop(0, 'rgba(0,0,0,0)');
+        g.addColorStop(0.45, 'rgba(0,0,0,0.42)');
+        g.addColorStop(0.75, 'rgba(0,0,0,0.72)');
+        g.addColorStop(1, 'rgba(0,0,0,0.90)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(0,0,0,0.12)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+    }
+
+    /* Noticia a pantalla completa con la portada de fondo y el texto encima. */
+    function dibujaSlidePortada(c, i, a, geo, W, H, entry, entryRaw, exitA, ex, zoomCont) {
+        var medio = c.img;
+        var crop = null;
+        if (!medio && c.video) {
+            if (c.video.readyState >= 2 && c.video.videoWidth) {
+                medio = c.video;
+                crop = cropActivo(c);
+            } else if (c.videoCache) {
+                medio = c.videoCache;
+            }
+        }
+        var alpha = entry * exitA;
+        if (medio) {
+            dibujaMedioAjustado(medio, { x: 0, y: 0, w: W, h: H }, 'cover', zoomCont, alpha, crop);
+        } else {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            portadaVacia(i, { x: 0, y: 0, w: W, h: H });
+            ctx.restore();
+        }
+        dibujaScrim(W, H, alpha);
+        var g2 = geoOverlay(geo, W, H);
+        dibujaTexto(c, i, a, g2, entry, entryRaw, exitA, ex);
+    }
+
+    /* Noticia con el vídeo original como protagonista. En vertical, un vídeo
+       apaisado se coloca entero arriba sobre un fondo desenfocado del propio
+       vídeo y el texto debajo; un vídeo vertical va a pantalla completa con
+       el texto encima. */
+    function dibujaSlideVideo(c, i, a, geo, W, H, entry, entryRaw, exitA, ex, zoomCont) {
+        var v = c.video;
+        var listo = !!(v && v.readyState >= 2 && v.videoWidth && v.videoHeight);
+        var fuente = listo ? v : (c.videoCache || null);
+        var crop = (fuente && fuente === v) ? cropActivo(c) : null;
+        var aspect = aspectVideo(c);
+        if (!aspect && c.img && c.img.naturalWidth) aspect = c.img.naturalWidth / c.img.naturalHeight;
+        if (!aspect) aspect = 16 / 9;
+        var alpha = entry * exitA;
+        var vertical = H > W * 0.92;
+        var u = geo.u;
+
+        if (vertical && aspect > 1.12) {
+            ctx.save();
+            ctx.globalAlpha *= alpha;
+            if (fuente) {
+                pintaFondoDesenfocado(fuente, { x: 0, y: 0, w: W, h: H }, crop);
+            } else {
+                ctx.fillStyle = ajustes.caja;
+                ctx.fillRect(0, 0, W, H);
+            }
+            ctx.fillStyle = 'rgba(0,0,0,0.42)';
+            ctx.fillRect(0, 0, W, H);
+            ctx.restore();
+
+            var anchoV = W - 2 * geo.p;
+            var altoV = Math.min(H * 0.42, anchoV / Math.max(0.5, aspect));
+            var rVid = {
+                x: geo.p,
+                y: geo.barH + u * 0.07,
+                w: anchoV,
+                h: Math.max(u * 0.16, altoV)
+            };
+            if (fuente) {
+                ctx.save();
+                ctx.shadowColor = 'rgba(0,0,0,0.55)';
+                ctx.shadowBlur = u * 0.04;
+                ctx.shadowOffsetY = u * 0.012;
+                ctx.fillStyle = '#000';
+                ctx.fillRect(rVid.x, rVid.y, rVid.w, rVid.h);
+                ctx.restore();
+                ctx.save();
+                rectRedondeado(ctx, rVid.x, rVid.y, rVid.w, rVid.h, u * 0.024);
+                ctx.clip();
+                dibujaMedioAjustado(fuente, rVid, 'contain', 1, alpha, crop);
+                ctx.restore();
+                ctx.save();
+                ctx.globalAlpha = alpha * 0.5;
+                ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+                ctx.lineWidth = Math.max(1.5, u * 0.002);
+                rectRedondeado(ctx, rVid.x, rVid.y, rVid.w, rVid.h, u * 0.024);
+                ctx.stroke();
+                ctx.restore();
+            }
+            dibujaScrim(W, H, alpha);
+            var g2 = geoOverlay(geo, W, H);
+            dibujaTexto(c, i, a, g2, entry, entryRaw, exitA, ex);
+            return;
+        }
+
+        if (fuente) {
+            dibujaMedioAjustado(fuente, { x: 0, y: 0, w: W, h: H }, 'cover', zoomCont, alpha, crop);
+        } else {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            portadaVacia(i, { x: 0, y: 0, w: W, h: H });
+            ctx.restore();
+        }
+        dibujaScrim(W, H, alpha);
+        var g3 = geoOverlay(geo, W, H);
+        dibujaTexto(c, i, a, g3, entry, entryRaw, exitA, ex);
+    }
+
     function dibujaSlide(a, geo, W, H) {
         var c = noticias[a.i];
         if (!c) return;
@@ -951,8 +1366,37 @@
 
         var imgA = entry * exitA;
         var zoomCont = 1 + ajustes.zoom * clamp(a.local / Math.max(0.001, duracionNoticia(a.i)), 0, 1);
-        dibujaMarcoImagen(c, a.i, geo.img, u, escala, dy, imgA, zoomCont, entryRaw);
-        dibujaTexto(c, a.i, a, geo, entry, entryRaw, exitA, ex);
+        var modo = modoEfectivo(c);
+        if (modo === 'portada') {
+            dibujaSlidePortada(c, a.i, a, geo, W, H, entry, entryRaw, exitA, ex, zoomCont);
+        } else if (modo === 'video') {
+            dibujaSlideVideo(c, a.i, a, geo, W, H, entry, entryRaw, exitA, ex, zoomCont);
+        } else {
+            dibujaMarcoImagen(c, a.i, geo.img, u, escala, dy, imgA, zoomCont, entryRaw);
+            dibujaTexto(c, a.i, a, geo, entry, entryRaw, exitA, ex);
+        }
+
+        /* Fundido opcional a negro al entrar y al salir de cada noticia. */
+        var f = clamp(parseFloat(ajustes.fundido) || 0, 0, 1);
+        if (f > 0.001) {
+            var fa = 0;
+            var ent = entEfectiva();
+            if (ent > 0.001) {
+                var transEnt = clamp((a.entryP * ent) / f, 0, 1);
+                if (transEnt < 1) fa = Math.max(fa, 1 - transEnt);
+            }
+            if (a.exitP < 0.999) {
+                var sal = salEfectiva();
+                var queda = clamp(a.exitP * sal, 0, f);
+                fa = Math.max(fa, 1 - queda / f);
+            }
+            if (fa > 0.001) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(0,0,0,' + (easeInOut(fa) * 0.92).toFixed(3) + ')';
+                ctx.fillRect(0, 0, W, H);
+                ctx.restore();
+            }
+        }
     }
 
     /* ---------- fondo, cabecera y cierre ---------- */
@@ -1221,7 +1665,15 @@
                 '<option value=""' + (!c.ajuste ? ' selected' : '') + '>Como el global</option>' +
                 '<option value="cover"' + (c.ajuste === 'cover' ? ' selected' : '') + '>Rellenar</option>' +
                 '<option value="contain"' + (c.ajuste === 'contain' ? ' selected' : '') + '>Entera</option>' +
+                '<option value="blur"' + (c.ajuste === 'blur' ? ' selected' : '') + '>Fondo desenfocado</option>' +
                 '<option value="marco"' + (c.ajuste === 'marco' ? ' selected' : '') + '>Marco redondeado</option>' +
+                '</select></div>' +
+                '<div class="rn-ficha-ajuste">' +
+                '<label for="rn-modo-' + i + '">Presentación</label>' +
+                '<select class="form-select" id="rn-modo-' + i + '" data-campo="modo" data-i="' + i + '" aria-label="Presentación de la noticia ' + (i + 1) + '">' +
+                '<option value="ficha"' + (c.modo === 'ficha' ? ' selected' : '') + '>Ficha (imagen y texto)</option>' +
+                '<option value="portada"' + (c.modo === 'portada' ? ' selected' : '') + '>Portada a pantalla completa</option>' +
+                '<option value="video"' + (c.modo === 'video' ? ' selected' : '') + '>Vídeo a pantalla completa</option>' +
                 '</select></div>' +
                 '<div class="reel-ficha-media">' +
                 '<label class="btn btn-sm btn-outline-secondary" for="rn-video-' + i + '"><i class="fas fa-film" aria-hidden="true"></i> Vídeo</label>' +
@@ -1321,6 +1773,13 @@
             '<label class="form-check-label" for="' + idVoz + '" title="Se oye el sonido propio del vídeo; si hay música de fondo, baja sola mientras suena">Se oye el vídeo</label>' +
             '</div>' +
             '<span class="rn-video-tramo-dur" data-video-dura="' + i + '">Noticia: ' + seg(duracionNoticia(i)) + '</span>' +
+            '</div>' +
+            '<div class="rn-video-tramo-bandas">' +
+            '<div class="form-check form-switch rn-switch">' +
+            '<input class="form-check-input" type="checkbox" id="rn-bandas-' + i + '" data-tramo="bandas" data-i="' + i + '"' + (c.recortarBandas !== false ? ' checked' : '') + '>' +
+            '<label class="form-check-label" for="rn-bandas-' + i + '" title="Detecta las franjas negras de arriba y abajo del vídeo (letterbox) y las recorta al dibujar, sin modificar el archivo original">Recortar bandas negras</label>' +
+            '</div>' +
+            '<span class="rn-video-bandas-info" data-video-bandas="' + i + '">' + esc(textoBandas(c)) + '</span>' +
             '</div>' +
             '</div>';
     }
@@ -1446,6 +1905,10 @@
         c.videoInicio = 0;
         c.videoFin = 0;
         c.videoCache = null;
+        c.videoRecorte = null;
+        c.videoRecorteListo = false;
+        c.videoProbeToken++;
+        c.recortarBandas = true;
         /* un vídeo nuevo empieza ocupando la noticia entera; si se sustituye
            otro, se respeta lo que hubiera elegido el usuario */
         if (!teniaVideo) c.duraVideo = true;
@@ -1465,6 +1928,7 @@
             pintaTramo(i);
             actualizaDuracion();
             pintar(tActual);
+            detectaBandas(i);
         });
         v.addEventListener('loadeddata', function () { pintar(tActual); });
         v.addEventListener('seeked', function () {
@@ -1497,6 +1961,10 @@
         c.videoInicio = 0;
         c.videoFin = 0;
         c.videoCache = null;
+        c.videoRecorte = null;
+        c.videoRecorteListo = false;
+        c.videoProbeToken++;
+        c.recortarBandas = true;
         c.duraVideo = true;
         c.videoAudio = false;
         actualizaNombreVideo(i);
@@ -1631,6 +2099,7 @@
         if (inpSalida) inpSalida.value = ajustes.salida;
         if (inpCierre) inpCierre.value = ajustes.cierre;
         if (inpZoom) inpZoom.value = ajustes.zoom;
+        if (inpFundido) inpFundido.value = ajustes.fundido;
         if (inpEspacioTexto) inpEspacioTexto.value = ajustes.espacioTexto;
         if (valEspacioTexto) valEspacioTexto.textContent = Math.round(ajustes.espacioTexto * 100) + ' %';
         if (valDuracion) valDuracion.textContent = seg(ajustes.hold);
@@ -1638,6 +2107,7 @@
         if (valSalida) valSalida.textContent = seg(ajustes.salida);
         if (valCierre) valCierre.textContent = seg(ajustes.cierre);
         if (valZoom) valZoom.textContent = Math.round(ajustes.zoom * 100) + ' %';
+        if (valFundido) valFundido.textContent = seg(ajustes.fundido);
         if (selAnimImg) selAnimImg.value = ajustes.animImg;
         if (selAnimTitulo) selAnimTitulo.value = ajustes.animTitulo;
         if (selAnimDetalle) selAnimDetalle.value = ajustes.animDetalle;
@@ -1858,7 +2328,10 @@
         try {
             var AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return false;
-            if (!audioCtx) audioCtx = new AC();
+            if (!audioCtx) {
+                try { audioCtx = new AC({ sampleRate: 48000 }); }
+                catch (e) { audioCtx = new AC(); }
+            }
             if (!destAudio) destAudio = audioCtx.createMediaStreamDestination();
             if (musicaEl && musicaUrl && !fuenteMusica) {
                 fuenteMusica = audioCtx.createMediaElementSource(musicaEl);
@@ -2360,6 +2833,7 @@
     enlazaRango(inpSalida, 'salida', valSalida, seg);
     enlazaRango(inpCierre, 'cierre', valCierre, seg);
     enlazaRango(inpZoom, 'zoom', valZoom, function (v) { return Math.round(v * 100) + ' %'; });
+    enlazaRango(inpFundido, 'fundido', valFundido, seg);
     enlazaRango(inpEspacioTexto, 'espacioTexto', valEspacioTexto, function (v) { return Math.round(v * 100) + ' %'; });
 
     function enlazaSelect(sel, clave) {
@@ -2412,6 +2886,23 @@
 
         lista.addEventListener('change', function (e) {
             var el = e.target;
+            if (el.dataset.tramo === 'bandas') {
+                var b = parseInt(el.dataset.i, 10);
+                if (!isNaN(b) && noticias[b]) {
+                    noticias[b].recortarBandas = !!el.checked;
+                    pintaInfoBandas(b);
+                    if (!grabando) pintar(tActual);
+                }
+                return;
+            }
+            if (el.dataset.campo === 'modo' || el.dataset.campo === 'ajuste') {
+                var m = parseInt(el.dataset.i, 10);
+                if (!isNaN(m) && noticias[m]) {
+                    noticias[m][el.dataset.campo] = el.value;
+                    if (!grabando) pintar(tActual);
+                }
+                return;
+            }
             if (el.dataset.tramo === 'dura') {
                 var k = parseInt(el.dataset.i, 10);
                 if (!isNaN(k) && noticias[k]) {

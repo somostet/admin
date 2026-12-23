@@ -129,6 +129,30 @@
                                 <div class="row mt-2">
                                     <div class="col-12 col-sm-8">
                                         <div class="input-group">
+                                            <span class="input-group-text">Categoría</span>
+                                            <select class="form-control" id="categoria" aria-label="Categoría de la noticia">
+                                                <option value="">Sin categoría</option>
+                                                <option value="Actualidad">Actualidad</option>
+                                                <option value="Cine">Cine</option>
+                                                <option value="Series">Series</option>
+                                                <option value="Videojuegos">Videojuegos</option>
+                                                <option value="Ciberseguridad">Ciberseguridad</option>
+                                                <option value="Animación">Animación</option>
+                                                <option value="Tecnología">Tecnología</option>
+                                                <option value="Ciencia">Ciencia</option>
+                                                <option value="Cultura">Cultura</option>
+                                                <option value="Recomendaciones">Recomendaciones</option>
+                                                <option value="Estrenos">Estrenos</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm prop-action-col">
+                                        <button type="button" class="btn btn-primary" data-bs-toggle="tooltip" data-bs-placement="right" title="Insertar categoría sobre el titular" onclick="tetInsertarCategoria()" aria-label="Insertar categoría"><i class="fas fa-tag"></i><span class="ms-1">Insertar categoría</span></button>
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-12 col-sm-8">
+                                        <div class="input-group">
                                             <span class="input-group-text">Título</span>
                                             <input type="text" class="form-control" placeholder="Inserte el título" id="titular" aria-label="Título">
                                         </div>
@@ -382,7 +406,7 @@
     <script src="./public/js/formatos.js?v=p1"></script>
     <script src="./public/js/shell.js?v=sh37"></script>
     <script src="./public/js/editar.js?v=e11"></script>
-    <script src="./public/js/tet1-editor.js?v=e37"></script>
+    <script src="./public/js/tet1-editor.js?v=e38"></script>
     <script src="./public/js/publicacion.js?v=p5"></script>
     <!-- Publicar: variantes por red (publicar.js) y cuentas sin backend -->
     <script src="./public/js/publicar-bsky.js?v=p1"></script>

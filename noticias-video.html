@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <!-- CSP: solo en http/https; en file:// no se inyecta para no romper el modo doble-clic -->
+    <script>
+        if (location.protocol === 'http:' || location.protocol === 'https:') {
+            var csp = document.createElement('meta');
+            csp.setAttribute('http-equiv', 'Content-Security-Policy');
+            csp.content = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none';";
+            document.head.appendChild(csp);
+            if (window.top !== window.self) { try { window.top.location = location.href; } catch (e) { } }
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1d2b43">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" href="./public/img/Logotet.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="tet admin">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <script>
+        try { document.documentElement.setAttribute('data-theme', localStorage.getItem('tetTema') || 'dark'); }
+        catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
+    </script>
+    <link rel="stylesheet" href="./public/vendor/bootstrap5/css/bootstrap.min.css">
+    <link rel="stylesheet" href="./public/vendor/fontawesome_5_13_0/css/all.min.css">
+    <link rel="stylesheet" href="./public/css/style.css?v=r34">
+    <link rel="stylesheet" href="./public/css/shell.css?v=sp45">
+    <link rel="stylesheet" href="./public/css/reel.css?v=r4">
+    <link rel="stylesheet" href="./public/css/noticias.css?v=nt2">
+    <link rel="shortcut icon" href="./public/img/Logotet.png" type="image/x-icon">
+    <meta name="description" content="Noticias · Reel de vídeo: monta y graba en local un reel 1080×1920 a 30 fps con noticias, imágenes, vídeos originales, recorte automático de bandas negras, fundidos y música local. Sin tokens ni servidores.">
+    <title>tet admin · Noticias · Reel de vídeo</title>
+</head>
+
+<body>
+    <nav class="navbar navbar-dark bg-tet-nav tet-nav" aria-label="Navegación principal">
+        <a class="navbar-brand" href="index.html">
+            <img src="./public/img/Logotet.png" alt="" class="tet-nav-logo" width="32" height="32">
+            <span class="tet-nav-name">tet admin <span class="tet-nav-accent">canvas</span></span>
+        </a>
+        <ul class="navbar-nav tet-nav-menu">
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-layer-group" aria-hidden="true"></i><span class="tet-nav-toggle-txt">Editores</span></a>
+                <ul class="dropdown-menu tet-dd">
+                    <li><a class="dropdown-item" href="./noticias-imagenes.html">Noticias · 4 piezas <span class="tet-dd-sub">nuevo</span></a></li>
+                    <li><a class="dropdown-item" href="./noticias-video.html" aria-current="page">Noticias · Reel de vídeo <span class="tet-dd-sub">nuevo</span></a></li>
+                    <li><a class="dropdown-item" href="./tet1.html">Noticias <span class="tet-dd-sub">tet 1</span></a></li>
+                    <li><a class="dropdown-item" href="./tet2.html">Clases animadas <span class="tet-dd-sub">tet 2</span></a></li>
+                    <li><a class="dropdown-item" href="./dictet.html">Diccionario animado <span class="tet-dd-sub">tet 3</span></a></li>
+                    <li><a class="dropdown-item" href="./art.html">Arte <span class="tet-dd-sub">tet 4</span></a></li>
+                    <li><a class="dropdown-item" href="./miniatura.html">Miniaturas <span class="tet-dd-sub">tet 5</span></a></li>
+                    <li><a class="dropdown-item" href="./modcre.html">Creaciones <span class="tet-dd-sub">tet 6</span></a></li>
+                    <li><a class="dropdown-item" href="./gif.html">GIF animado <span class="tet-dd-sub">gif</span></a></li>
+                    <li><a class="dropdown-item" href="./video.html">Vídeo <span class="tet-dd-sub">video</span></a></li>
+                    <li><a class="dropdown-item" href="./collage.html">Collage <span class="tet-dd-sub">collage</span></a></li>
+                    <li><a class="dropdown-item" href="./reel.html">Reel de cuadros <span class="tet-dd-sub">reel</span></a></li>
+                    <li><a class="dropdown-item" href="./reelnoticias.html">Reel de noticias <span class="tet-dd-sub">reel tet 1</span></a></li>
+                </ul>
+            </li>
+        </ul>
+        <div class="navbar-social">
+            <a href="https://www.facebook.com/TuEspacioT/" target="_blank" rel="noopener" aria-label="Facebook de tet" title="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+            <a href="https://www.instagram.com/somostet/" target="_blank" rel="noopener" aria-label="Instagram de tet" title="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+            <a href="https://twitter.com/somostet" target="_blank" rel="noopener" aria-label="Twitter / X de tet" title="Twitter / X"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+            <a href="https://www.youtube.com/channel/UCMcEqIcV15N-KW6NOeepmvg" target="_blank" rel="noopener" aria-label="YouTube de tet" title="YouTube"><i class="fab fa-youtube" aria-hidden="true"></i></a>
+        </div>
+    </nav>
+
+    <main class="container-fluid py-3 pb-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-11">
+                <div class="nt-caja">
+                    <div class="nt-cabecera">
+                        <div>
+                            <h1><i class="fas fa-film" aria-hidden="true"></i> Noticias · Reel de vídeo</h1>
+                            <p class="nt-subtitulo">Monta un reel vertical de noticias y grábalo en tu dispositivo: cada noticia puede ser una ficha, una portada a pantalla completa o un vídeo original. Detecta y recorta bandas negras, admite fundido a negro entre noticias, fondo desenfocado y música local solo cuando no hay audio original. Sin tokens ni servidores.</p>
+                        </div>
+                        <div class="nt-atajos">
+                            <a class="btn btn-outline-secondary" href="./noticias-imagenes.html"><i class="fas fa-images" aria-hidden="true"></i> Noticias · 4 piezas</a>
+                            <a class="btn btn-outline-secondary" href="./index.html"><i class="fas fa-house" aria-hidden="true"></i> Inicio</a>
+                        </div>
+                    </div>
+
+                    <div class="nv-layout">
+                        <!-- ---------- vista previa ---------- -->
+                        <aside class="nv-preview-col" aria-label="Vista previa del reel">
+                            <div class="nv-marco">
+                                <canvas id="nv-lienzo" width="1080" height="1920" aria-label="Vista previa del reel de noticias"></canvas>
+                            </div>
+                            <div class="reel-transporte">
+                                <button type="button" class="btn btn-primary reel-play" id="nv-play" aria-label="Reproducir">
+                                    <i class="fas fa-play" aria-hidden="true"></i> <span>Reproducir</span>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary reel-reiniciar" id="nv-reiniciar" title="Volver al principio" aria-label="Volver al principio">
+                                    <i class="fas fa-undo" aria-hidden="true"></i>
+                                </button>
+                                <input type="range" class="form-range reel-tiempo" id="nv-tiempo" min="0" max="1" step="0.01" value="0" aria-label="Posición del reel">
+                                <span class="reel-reloj" id="nv-reloj">0,0 / 0,0 s</span>
+                            </div>
+                            <p class="nt-ayuda" id="nv-info-salida">1080 × 1920 · 30 fps · la vista previa es el mismo lienzo que se graba.</p>
+                        </aside>
+
+                        <!-- ---------- editor ---------- -->
+                        <div>
+                            <!-- noticias -->
+                            <section class="nt-tarjeta" aria-labelledby="nv-tit-noticias">
+                                <h2 class="nt-tarjeta-tit" id="nv-tit-noticias"><i class="fas fa-list-ol" aria-hidden="true"></i> Noticias del reel <span class="nt-valor" id="nv-cuenta">0</span></h2>
+                                <div class="nv-lista" id="nv-lista"></div>
+                                <datalist id="nv-categorias">
+                                    <option value="Videojuegos"></option>
+                                    <option value="Tecnología"></option>
+                                    <option value="Ciberseguridad"></option>
+                                    <option value="Series"></option>
+                                    <option value="Cine"></option>
+                                    <option value="Anime"></option>
+                                    <option value="Inteligencia artificial"></option>
+                                    <option value="Actualidad"></option>
+                                </datalist>
+                                <div class="reel-lista-pie">
+                                    <button type="button" class="btn btn-outline-secondary" id="nv-agregar">
+                                        <i class="fas fa-plus" aria-hidden="true"></i> Agregar noticia
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary" id="nv-vaciar">
+                                        <i class="fas fa-eraser" aria-hidden="true"></i> Vaciar guion
+                                    </button>
+                                    <span class="reel-ayuda">En cada noticia eliges <strong>Presentación</strong>: <em>Ficha</em> (imagen arriba y texto), <em>Portada a pantalla completa</em> o <em>Vídeo a pantalla completa</em>. Pulsa la miniatura para cambiar la imagen y el botón <em>Vídeo</em> para añadir un clip. Con el clip cargado aparecen su tramo, los interruptores de sonido y de bandas negras.</span>
+                                </div>
+                            </section>
+
+                            <!-- formato y animación -->
+                            <section class="nt-tarjeta" aria-labelledby="nv-tit-anim">
+                                <h2 class="nt-tarjeta-tit" id="nv-tit-anim"><i class="fas fa-clapperboard" aria-hidden="true"></i> Formato, animación y fundido</h2>
+                                <div class="nv-ajustes-grid">
+                                    <div class="nv-ancho">
+                                        <label class="form-label" for="nv-formato">Formato de salida</label>
+                                        <select class="form-select" id="nv-formato">
+                                            <option value="1080x1920" selected>Reel / Historia · 1080 × 1920 (30 fps)</option>
+                                            <option value="1080x1350">Vertical 4:5 · 1080 × 1350</option>
+                                            <option value="1080x1080">Cuadrado · 1080 × 1080</option>
+                                            <option value="1920x1080">Horizontal · 1920 × 1080</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="nv-duracion">Cada noticia dura <span class="nt-valor" id="nv-duracion-val">3,2 s</span></label>
+                                        <input type="range" class="form-range" id="nv-duracion" min="1.5" max="8" step="0.1" value="3.2">
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="nv-zoom">Zoom suave de la imagen <span class="nt-valor" id="nv-zoom-val">6 %</span></label>
+                                        <input type="range" class="form-range" id="nv-zoom" min="0" max="0.16" step="0.005" value="0.06">
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="nv-entrada">Entrada <span class="nt-valor" id="nv-entrada-val">0,9 s</span></label>
+                                        <input type="range" class="form-range" id="nv-entrada" min="0.3" max="2" step="0.05" value="0.9">
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="nv-salida">Salida <span class="nt-valor" id="nv-salida-val">0,6 s</span></label>
+                                        <input type="range" class="form-range" id="nv-salida" min="0.2" max="1.5" step="0.05" value="0.6">
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="nv-fundido">Fundido a negro por noticia <span class="nt-valor" id="nv-fundido-val">0,25 s</span></label>
+                                        <input type="range" class="form-range" id="nv-fundido" min="0" max="0.6" step="0.05" value="0.25">
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="nv-cierre">Cierre final <span class="nt-valor" id="nv-cierre-val">1,2 s</span></label>
+                                        <input type="range" class="form-range" id="nv-cierre" min="0" max="3" step="0.1" value="1.2">
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="nv-espacio-texto">Espacio del texto <span class="nt-valor" id="nv-espacio-texto-val">100 %</span></label>
+                                        <input type="range" class="form-range" id="nv-espacio-texto" min="0.85" max="1.2" step="0.05" value="1">
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="nv-anim-img">Entrada de la imagen</label>
+                                        <select class="form-select" id="nv-anim-img">
+                                            <option value="zoom" selected>Zoom suave</option>
+                                            <option value="pop">Pop-up</option>
+                                            <option value="deslizar">Deslizar</option>
+                                            <option value="ninguna">Ninguna</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="nv-anim-titulo">Entrada del titular</label>
+                                        <select class="form-select" id="nv-anim-titulo">
+                                            <option value="subir" selected>Subir</option>
+                                            <option value="pop">Pop-up</option>
+                                            <option value="palabra">Palabra a palabra</option>
+                                            <option value="ninguna">Ninguna</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="nv-anim-detalle">Entrada del detalle</label>
+                                        <select class="form-select" id="nv-anim-detalle">
+                                            <option value="linea" selected>Línea a línea</option>
+                                            <option value="subir">Subir</option>
+                                            <option value="fundido">Fundido</option>
+                                            <option value="pop">Pop-up</option>
+                                            <option value="ninguna">Ninguna</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="nv-salida-texto">Salida del texto</label>
+                                        <select class="form-select" id="nv-salida-texto">
+                                            <option value="subir" selected>Subir y desvanecer</option>
+                                            <option value="fundido">Solo desvanecer</option>
+                                            <option value="escala">Escalar</option>
+                                        </select>
+                                    </div>
+                                    <div class="nv-ancho">
+                                        <div class="row g-2">
+                                            <div class="col-6 col-md-4">
+                                                <div class="form-check form-switch nt-switch">
+                                                    <input class="form-check-input" type="checkbox" id="nv-mostrar-contador" checked>
+                                                    <label class="form-check-label" for="nv-mostrar-contador">Número de noticia</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-6 col-md-4">
+                                                <div class="form-check form-switch nt-switch">
+                                                    <input class="form-check-input" type="checkbox" id="nv-tarjeta-final" checked>
+                                                    <label class="form-check-label" for="nv-tarjeta-final">Tarjeta final</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-6 col-md-4">
+                                                <div class="form-check form-switch nt-switch">
+                                                    <input class="form-check-input" type="checkbox" id="nv-zona-segura" checked>
+                                                    <label class="form-check-label" for="nv-zona-segura">Zona segura inferior</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-6 col-md-4">
+                                                <div class="form-check form-switch nt-switch">
+                                                    <input class="form-check-input" type="checkbox" id="nv-progreso" checked>
+                                                    <label class="form-check-label" for="nv-progreso">Barra de progreso</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-6 col-md-4">
+                                                <div class="form-check form-switch nt-switch">
+                                                    <input class="form-check-input" type="checkbox" id="nv-degradado" checked>
+                                                    <label class="form-check-label" for="nv-degradado">Degradado de fondo</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- imagen y texto -->
+                            <section class="nt-tarjeta" aria-labelledby="nv-tit-imagen">
+                                <h2 class="nt-tarjeta-tit" id="nv-tit-imagen"><i class="fas fa-image" aria-hidden="true"></i> Imagen y texto</h2>
+                                <div class="nv-ajustes-grid">
+                                    <div>
+                                        <label class="form-label" for="nv-ajuste">Ajuste de imagen y vídeo</label>
+                                        <select class="form-select" id="nv-ajuste">
+                                            <option value="cover" selected>Rellenar</option>
+                                            <option value="contain">Entera</option>
+                                            <option value="blur">Contener con fondo desenfocado</option>
+                                            <option value="marco">Marco redondeado</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="nv-caja-titulo">Caja del titular</label>
+                                        <select class="form-select" id="nv-caja-titulo">
+                                            <option value="0" selected>Suelto</option>
+                                            <option value="1">En caja</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="nv-caja-detalle">Caja del detalle</label>
+                                        <select class="form-select" id="nv-caja-detalle">
+                                            <option value="0" selected>Suelto</option>
+                                            <option value="1">En caja</option>
+                                        </select>
+                                    </div>
+                                    <div class="nv-ancho">
+                                        <p class="nt-ayuda" style="margin-top:0">Colores de la plantilla tet news nueva: fondo <code>#1d2b43</code> → <code>#0b1220</code>, acento <code>#3ea6ff</code>, texto <code>#ffffff</code> y cajas <code>#0b0f14</code>. La cabecera es <code>tetnews_nuevo.jpg</code>.</p>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- música -->
+                            <section class="nt-tarjeta" aria-labelledby="nv-tit-musica">
+                                <h2 class="nt-tarjeta-tit" id="nv-tit-musica"><i class="fas fa-music" aria-hidden="true"></i> Música de fondo</h2>
+                                <div class="nv-musica-fila">
+                                    <select class="form-select" id="nv-musica" aria-label="Música de fondo"></select>
+                                    <button type="button" class="btn btn-outline-secondary" id="nv-musica-quitar" hidden title="Quitar la música" aria-label="Quitar la música"><i class="fas fa-times" aria-hidden="true"></i></button>
+                                    <button type="button" class="btn btn-outline-secondary" id="nv-musica-escuchar" disabled title="Escuchar un momento la pista elegida">
+                                        <i class="fas fa-play" aria-hidden="true"></i> Escuchar
+                                    </button>
+                                </div>
+                                <div class="mt-2">
+                                    <label class="form-label" for="nv-musica-vol">Volumen de la música <span class="nt-valor" id="nv-musica-vol-val">70 %</span></label>
+                                    <input type="range" class="form-range" id="nv-musica-vol" min="0" max="1" step="0.05" value="0.7">
+                                </div>
+                                <span class="nv-musica-estado" id="nv-musica-estado">Sin música</span>
+                                <div class="nt-aviso mt-2" id="nv-musica-aviso">
+                                    <i class="fas fa-circle-info" aria-hidden="true"></i>
+                                    <span>La música se mezcla solo en reels de diapositivas (sin vídeos con sonido original). Si alguna noticia tiene un vídeo con «Se oye el vídeo», se usa su audio original y no se añade música. Las pistas son locales (Mixkit y composiciones CC0 del proyecto).</span>
+                                </div>
+                            </section>
+
+                            <!-- grabar -->
+                            <section class="nt-tarjeta" aria-labelledby="nv-tit-grabar">
+                                <h2 class="nt-tarjeta-tit" id="nv-tit-grabar"><i class="fas fa-video" aria-hidden="true"></i> Grabar el reel</h2>
+                                <p class="nt-ayuda" style="margin-top:0">El vídeo se graba en tiempo real en tu dispositivo (MP4 H.264/AAC a 48 kHz si el navegador lo admite; si no, WebM). Deja esta pestaña visible hasta que termine.</p>
+                                <div class="reel-grabar-fila">
+                                    <button type="button" class="btn btn-primary reel-grabar" id="nv-grabar">
+                                        <i class="fas fa-video" aria-hidden="true"></i> Grabar vídeo
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary" id="nv-cancelar" hidden>
+                                        <i class="fas fa-stop" aria-hidden="true"></i> Detener
+                                    </button>
+                                    <span class="reel-estado" id="nv-estado" role="status" aria-live="polite"></span>
+                                </div>
+                                <div class="reel-progreso" id="nv-progreso-grab" hidden>
+                                    <div class="progress" role="progressbar" aria-label="Progreso de la grabación" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                        <div class="progress-bar" id="nv-barra-prog" style="width:0%"></div>
+                                    </div>
+                                </div>
+                                <div class="reel-resultado" id="nv-resultado" hidden>
+                                    <video id="nv-video-resultado" controls playsinline preload="metadata"></video>
+                                    <div class="reel-resultado-acciones">
+                                        <a class="btn btn-primary" id="nv-descargar" href="#" download="reel-noticias.mp4">
+                                            <i class="fas fa-download" aria-hidden="true"></i> Descargar vídeo
+                                        </a>
+                                        <button type="button" class="btn btn-outline-secondary" id="nv-compartir" hidden>
+                                            <i class="fas fa-share-alt" aria-hidden="true"></i> Compartir
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary" id="nv-descartar">
+                                            <i class="fas fa-trash" aria-hidden="true"></i> Descartar
+                                        </button>
+                                    </div>
+                                    <p class="reel-ayuda" id="nv-peso"></p>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="page-footer font-small text-light bg-tet-footer">
+        <div class="container tet-footer-grid">
+            <div class="tet-footer-col">
+                <img src="./public/img/Logotet.png" alt="Logo tet" class="footer-logo" loading="lazy" width="88" height="88">
+                <p class="tet-footer-tag">La tecnología tiene su espacio</p>
+                <a class="tet-footer-web" href="https://www.somostet.com" target="_blank" rel="noopener">somostet.com</a>
+            </div>
+            <div class="tet-footer-col">
+                <h2 class="tet-footer-title">Crear</h2>
+                <ul class="tet-footer-list">
+                    <li><a href="./noticias-imagenes.html">Noticias · 4 piezas</a></li>
+                    <li><a href="./noticias-video.html">Noticias · Reel de vídeo</a></li>
+                    <li><a href="./tet1.html">Noticias (tet 1)</a></li>
+                    <li><a href="./reelnoticias.html">Reel de noticias</a></li>
+                    <li><a href="./index.html">tet admin</a></li>
+                </ul>
+            </div>
+            <div class="tet-footer-col">
+                <h2 class="tet-footer-title">Redes</h2>
+                <ul class="tet-footer-list tet-footer-social">
+                    <li><a href="https://www.facebook.com/TuEspacioT/" target="_blank" rel="noopener"><i class="fab fa-facebook-f" aria-hidden="true"></i> Facebook</a></li>
+                    <li><a href="https://www.instagram.com/somostet/" target="_blank" rel="noopener"><i class="fab fa-instagram" aria-hidden="true"></i> Instagram</a></li>
+                    <li><a href="https://twitter.com/somostet" target="_blank" rel="noopener"><i class="fab fa-twitter" aria-hidden="true"></i> Twitter / X</a></li>
+                    <li><a href="https://www.youtube.com/channel/UCMcEqIcV15N-KW6NOeepmvg" target="_blank" rel="noopener"><i class="fab fa-youtube" aria-hidden="true"></i> YouTube</a></li>
+                </ul>
+            </div>
+            <div class="tet-footer-col">
+                <h2 class="tet-footer-title">Proyecto</h2>
+                <ul class="tet-footer-list">
+                    <li><a href="https://somostet.github.io/" target="_blank" rel="noopener">tet (sitio)</a></li>
+                    <li><a href="./index.html">tet admin</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+    <div class="tet-copy bg-tet-bar"><a href="https://somostet.github.io/" class="text-white">&copy; 2026 tet · tu espacio tecnológico</a></div>
+
+    <script src="./public/vendor/bootstrap5/js/bootstrap.bundle.min.js"></script>
+    <script src="./public/js/musica-lista.js?v=r1"></script>
+    <script src="./public/js/noticias-video.js?v=nv2"></script>
+</body>
+
+</html>

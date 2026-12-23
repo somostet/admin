@@ -204,8 +204,17 @@ navegador.
   reducen su tamaño para caber; el deslizador «Espacio del texto» reparte el
   alto entre imagen y texto. El número de noticia (02 / 03) se puede ocultar.
   El tiempo por noticia se define con el deslizador «Cuánto se queda cada
-  noticia» (1,5-8 s); con una sola noticia el vídeo muestra solo esa. La
-  grabación es local con
+  noticia» (1,5-8 s); con una sola noticia el vídeo muestra solo esa. Cada
+  noticia puede presentarse como **ficha** (imagen arriba y texto abajo),
+  **portada a pantalla completa** o **vídeo a pantalla completa**: los vídeos
+  verticales llenan el lienzo y los apaisados se muestran enteros arriba sobre
+  un fondo desenfocado del propio vídeo, con el texto debajo. Los vídeos
+  originales se analizan en local para detectar y recortar automáticamente las
+  bandas negras (letterbox) sin modificar el archivo, se pueden recortar por
+  tramos (inicio/fin), oír su sonido y combinar con la música de fondo, que
+  baja automáticamente mientras suena el vídeo original. Hay un fundido a
+  negro opcional por noticia (0 lo desactiva) y todo se compone y graba en
+  local, sin servicios de IA ni tokens. La grabación es local con
   `canvas.captureStream(0)` + `requestFrame()` y MediaRecorder (MP4/WebM), y la
   música de fondo se mezcla con Web Audio. Todo se dibuja en un solo canvas, así
   que la vista previa y el vídeo exportado son idénticos.

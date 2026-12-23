@@ -33,7 +33,7 @@
     <link rel="stylesheet" href="./public/css/style.css?v=r34">
     <link rel="stylesheet" href="./public/css/shell.css?v=sp45">
     <link rel="stylesheet" href="./public/css/reel.css?v=r4">
-    <link rel="stylesheet" href="./public/css/reelnoticias.css?v=rn3">
+    <link rel="stylesheet" href="./public/css/reelnoticias.css?v=rn4">
     <link rel="shortcut icon" href="./public/img/Logotet.png" type="image/x-icon">
     <meta property="og:image" content="./public/img/Logotet.png" />
     <meta name="description" content="Reel de noticias: convierte las portadas de tet 1 en un vídeo animado con pop-up, zoom suave, entrada y salida de texto, vídeo por noticia y música. Exporta MP4 o WebM sin subir nada a ningún servidor.">
@@ -170,10 +170,11 @@
                                     <div class="form-text">100 % mantiene el reparto de tet 1. Súbelo para que el titular y el detalle tengan más sitio (la imagen se hace más pequeña); bájalo para agrandar la imagen. Con textos muy largos, el detalle reduce su tamaño para caber.</div>
                                 </div>
                                 <div class="col-6 col-md-3">
-                                    <label class="form-label" for="rn-ajuste">Ajuste de imagen</label>
+                                    <label class="form-label" for="rn-ajuste">Ajuste de imagen y vídeo</label>
                                     <select class="form-select" id="rn-ajuste">
                                         <option value="cover" selected>Rellenar</option>
                                         <option value="contain">Entera</option>
+                                        <option value="blur">Contener con fondo desenfocado</option>
                                         <option value="marco">Marco redondeado</option>
                                     </select>
                                 </div>
@@ -272,6 +273,11 @@
                                     <label class="form-label" for="rn-zoom">Zoom ligero de la imagen <span class="reel-valor" id="rn-zoom-val">6 %</span></label>
                                     <input type="range" class="form-range" id="rn-zoom" min="0" max="0.16" step="0.005" value="0.06">
                                 </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="rn-fundido">Fundido a negro al entrar y salir de cada noticia <span class="reel-valor" id="rn-fundido-val">0,25 s</span></label>
+                                    <input type="range" class="form-range" id="rn-fundido" min="0" max="0.6" step="0.05" value="0.25">
+                                    <div class="form-text">0 lo desactiva. Aplica un fundido de entrada y salida en cada noticia, como los montajes hechos con ffmpeg.</div>
+                                </div>
 
                                 <div class="col-6 col-md-3">
                                     <label class="form-label" for="rn-anim-img">Entrada de la imagen</label>
@@ -317,7 +323,8 @@
                                     <li><strong>Noticias:</strong> imagen en «Rellenar», entrada «Pop-up», título «Subir» y detalle «Línea a línea». Un zoom del 5–8 % da vida sin marear.</li>
                                     <li><strong>Recomendaciones o cine:</strong> imagen en «Entera» o «Marco redondeado», fondo claro y título «En caja» para que el póster respire.</li>
                                     <li><strong>Ritmo:</strong> 3–4 s por noticia y 3–6 noticias. Para historias, 2,5–3 s y textos muy cortos.</li>
-                                    <li><strong>Vídeo:</strong> si pones imagen y vídeo en la misma noticia, la imagen hace de portada y el vídeo entra suavemente encima. En su ficha, ajusta el tramo con «Inicio» y «Fin», pulsa «Todo el vídeo» si quieres verlo entero y marca «Se oye el vídeo» si quieres su sonido; con «La noticia dura lo que el tramo» el reel se alarga lo justo para el vídeo.</li>
+                                    <li><strong>Vídeo:</strong> si pones imagen y vídeo en la misma noticia, la imagen hace de portada y el vídeo entra suavemente encima. En «Presentación» puedes elegir «Vídeo a pantalla completa» (los vídeos verticales llenan el lienzo y los apaisados se ven enteros arriba sobre un fondo desenfocado, con el texto debajo) o «Portada a pantalla completa». En su ficha, ajusta el tramo con «Inicio» y «Fin», pulsa «Todo el vídeo» si quieres verlo entero, marca «Se oye el vídeo» si quieres su sonido y deja «Recortar bandas negras» activo para eliminar las franjas cinematográficas; con «La noticia dura lo que el tramo» el reel se alarga lo justo para el vídeo.</li>
+                                    <li><strong>Sin tokens:</strong> el editor detecta y recorta las bandas negras (letterbox) de los vídeos originales, admite verlos a pantalla completa o en una ficha con fondo desenfocado, fundidos por noticia y la música con descenso automático mientras suena el vídeo original. Todo se compone y graba en local, sin servicios externos.</li>
                                     <li><strong>Música:</strong> elige una pista del catálogo o sube tu MP3 en «Exportar». Se mezcla al grabar y se repite si el vídeo es más largo.</li>
                                 </ul>
                             </div>
@@ -440,7 +447,7 @@
 
     <script src="./public/vendor/bootstrap5/js/bootstrap.bundle.min.js"></script>
     <script src="./public/js/musica-lista.js?v=r1"></script>
-    <script src="./public/js/reelnoticias.js?v=rn8"></script>
+    <script src="./public/js/reelnoticias.js?v=rn10"></script>
 </body>
 
 </html>

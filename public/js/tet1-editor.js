@@ -1240,6 +1240,71 @@
 
 
     /* ============================================================
+       3 bis · CATEGORÍA DE LA NOTICIA
+       Inserta una etiqueta redondeada (como el kicker de tet news) encima
+       del titular. Se puede arrastrar; para cambiarla se borra y se vuelve
+       a insertar con otra categoría.
+       ============================================================ */
+    function insertarCategoria() {
+        var sel = document.getElementById('categoria');
+        var texto = (sel && sel.value ? sel.value : '').trim();
+        if (!texto) {
+            aviso('Elige una categoría primero', 'warning');
+            return null;
+        }
+        var label = texto.toLocaleUpperCase('es');
+        var maxW = canvas.getWidth() * 0.86;
+        var fs = Math.max(18, Math.round(canvas.getWidth() * 0.026));
+        var padX = Math.round(fs * 0.72);
+        var padY = Math.round(fs * 0.40);
+        var txt, rect;
+        do {
+            txt = new fabric.Text(label, {
+                fontSize: fs,
+                fontFamily: 'sans-serif',
+                fontWeight: 'bold',
+                fill: '#ffffff',
+                charSpacing: 80,
+                left: 0,
+                top: 0
+            });
+            if (txt.width + padX * 2 <= maxW || fs <= 16) break;
+            fs -= 2;
+        } while (fs >= 16);
+        padX = Math.round(fs * 0.72);
+        padY = Math.round(fs * 0.40);
+        txt.set({ left: padX, top: padY });
+        rect = new fabric.Rect({
+            left: 0,
+            top: 0,
+            width: Math.round(txt.width) + padX * 2,
+            height: Math.round(txt.height) + padY * 2,
+            rx: Math.round(fs * 0.30),
+            ry: Math.round(fs * 0.30),
+            fill: '#3ea6ff'
+        });
+        var g = new fabric.Group([rect, txt], {
+            left: Math.round(canvas.getWidth() * 0.04),
+            top: Math.round(canvas.getHeight() * 0.52),
+            lockRotation: true,
+            cornerColor: 'black',
+            cornerSize: 20,
+            borderColor: 'black',
+            transparentCorners: false
+        });
+        g.tetCategoria = true;
+        g.tetCategoriaTexto = texto;
+        g.setCoords();
+        canvas.add(g);
+        canvas.setActiveObject(g);
+        canvas.renderAll();
+        if (window.tetGuardarEstado) window.tetGuardarEstado();
+        return g;
+    }
+    window.tetInsertarCategoria = insertarCategoria;
+
+
+    /* ============================================================
        4 · MONTAJE EN EL DOCK
        ============================================================ */
 

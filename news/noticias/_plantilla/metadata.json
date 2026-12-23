@@ -1,0 +1,22 @@
+{
+  "plantilla": "tet news (nuevo)",
+  "encabezado": "public/img/bars/tetnews_nuevo.jpg",
+  "titular": "",
+  "entradilla": "",
+  "fecha": "",
+  "fuentes": [],
+  "etiquetas": [],
+  "redes": {},
+  "imagenes": {
+    "busqueda": [],
+    "generadas": [],
+    "portada_4x5": "imagenes/portada-4x5.png",
+    "cuadrado": "imagenes/cuadrado.png",
+    "historia": "imagenes/historia.png",
+    "horizontal": "imagenes/horizontal.png"
+  },
+  "videos": {
+    "originales": [],
+    "reel_9x16": "videos/reel-9x16.mp4"
+  }
+}

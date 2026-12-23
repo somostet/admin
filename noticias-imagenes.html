@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <!-- CSP: solo en http/https; en file:// no se inyecta para no romper el modo doble-clic -->
+    <script>
+        if (location.protocol === 'http:' || location.protocol === 'https:') {
+            var csp = document.createElement('meta');
+            csp.setAttribute('http-equiv', 'Content-Security-Policy');
+            csp.content = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none';";
+            document.head.appendChild(csp);
+            if (window.top !== window.self) { try { window.top.location = location.href; } catch (e) { } }
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1d2b43">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" href="./public/img/Logotet.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="tet admin">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <script>
+        try { document.documentElement.setAttribute('data-theme', localStorage.getItem('tetTema') || 'dark'); }
+        catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
+    </script>
+    <link rel="stylesheet" href="./public/vendor/bootstrap5/css/bootstrap.min.css">
+    <link rel="stylesheet" href="./public/vendor/fontawesome_5_13_0/css/all.min.css">
+    <link rel="stylesheet" href="./public/css/style.css?v=r34">
+    <link rel="stylesheet" href="./public/css/shell.css?v=sp45">
+    <link rel="stylesheet" href="./public/css/reel.css?v=r4">
+    <link rel="stylesheet" href="./public/css/noticias.css?v=nt2">
+    <link rel="shortcut icon" href="./public/img/Logotet.png" type="image/x-icon">
+    <meta name="description" content="Noticias tet: genera en local las cuatro piezas de una noticia (portada 4:5, cuadrado, historia y horizontal) con la plantilla tet news nueva. Sin tokens ni servidores.">
+    <title>tet admin · Noticias · 4 piezas</title>
+</head>
+
+<body>
+    <nav class="navbar navbar-dark bg-tet-nav tet-nav" aria-label="Navegación principal">
+        <a class="navbar-brand" href="index.html">
+            <img src="./public/img/Logotet.png" alt="" class="tet-nav-logo" width="32" height="32">
+            <span class="tet-nav-name">tet admin <span class="tet-nav-accent">canvas</span></span>
+        </a>
+        <ul class="navbar-nav tet-nav-menu">
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-layer-group" aria-hidden="true"></i><span class="tet-nav-toggle-txt">Editores</span></a>
+                <ul class="dropdown-menu tet-dd">
+                    <li><a class="dropdown-item" href="./noticias-imagenes.html" aria-current="page">Noticias · 4 piezas <span class="tet-dd-sub">nuevo</span></a></li>
+                    <li><a class="dropdown-item" href="./noticias-video.html">Noticias · Reel de vídeo <span class="tet-dd-sub">nuevo</span></a></li>
+                    <li><a class="dropdown-item" href="./tet1.html">Noticias <span class="tet-dd-sub">tet 1</span></a></li>
+                    <li><a class="dropdown-item" href="./tet2.html">Clases animadas <span class="tet-dd-sub">tet 2</span></a></li>
+                    <li><a class="dropdown-item" href="./dictet.html">Diccionario animado <span class="tet-dd-sub">tet 3</span></a></li>
+                    <li><a class="dropdown-item" href="./art.html">Arte <span class="tet-dd-sub">tet 4</span></a></li>
+                    <li><a class="dropdown-item" href="./miniatura.html">Miniaturas <span class="tet-dd-sub">tet 5</span></a></li>
+                    <li><a class="dropdown-item" href="./modcre.html">Creaciones <span class="tet-dd-sub">tet 6</span></a></li>
+                    <li><a class="dropdown-item" href="./gif.html">GIF animado <span class="tet-dd-sub">gif</span></a></li>
+                    <li><a class="dropdown-item" href="./video.html">Vídeo <span class="tet-dd-sub">video</span></a></li>
+                    <li><a class="dropdown-item" href="./collage.html">Collage <span class="tet-dd-sub">collage</span></a></li>
+                    <li><a class="dropdown-item" href="./reel.html">Reel de cuadros <span class="tet-dd-sub">reel</span></a></li>
+                    <li><a class="dropdown-item" href="./reelnoticias.html">Reel de noticias <span class="tet-dd-sub">reel tet 1</span></a></li>
+                </ul>
+            </li>
+        </ul>
+        <div class="navbar-social">
+            <a href="https://www.facebook.com/TuEspacioT/" target="_blank" rel="noopener" aria-label="Facebook de tet" title="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+            <a href="https://www.instagram.com/somostet/" target="_blank" rel="noopener" aria-label="Instagram de tet" title="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+            <a href="https://twitter.com/somostet" target="_blank" rel="noopener" aria-label="Twitter / X de tet" title="Twitter / X"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+            <a href="https://www.youtube.com/channel/UCMcEqIcV15N-KW6NOeepmvg" target="_blank" rel="noopener" aria-label="YouTube de tet" title="YouTube"><i class="fab fa-youtube" aria-hidden="true"></i></a>
+        </div>
+    </nav>
+
+    <main class="container-fluid py-3 pb-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-11">
+                <div class="nt-caja">
+                    <div class="nt-cabecera">
+                        <div>
+                            <h1><i class="fas fa-images" aria-hidden="true"></i> Noticias · 4 piezas</h1>
+                            <p class="nt-subtitulo">Escribe una noticia y descarga sus cuatro piezas con la plantilla <strong>tet news (nuevo)</strong>: portada 4:5, cuadrado, historia y horizontal. Todo se compone en local con tu navegador, sin tokens ni servidores.</p>
+                        </div>
+                        <div class="nt-atajos">
+                            <a class="btn btn-outline-secondary" href="./noticias-video.html"><i class="fas fa-video" aria-hidden="true"></i> Noticias · Reel de vídeo</a>
+                            <a class="btn btn-outline-secondary" href="./index.html"><i class="fas fa-house" aria-hidden="true"></i> Inicio</a>
+                        </div>
+                    </div>
+
+                    <div class="ni-layout">
+                        <!-- ---------- formulario ---------- -->
+                        <section aria-label="Datos de la noticia">
+                            <div class="nt-tarjeta">
+                                <h2 class="nt-tarjeta-tit"><i class="fas fa-pen" aria-hidden="true"></i> Datos de la noticia</h2>
+                                <div class="row g-2">
+                                    <div class="col-7">
+                                        <label class="form-label" for="ni-categoria">Categoría</label>
+                                        <input type="text" class="form-control" id="ni-categoria" list="ni-categorias" maxlength="40" placeholder="Videojuegos" value="Videojuegos" autocomplete="off">
+                                        <datalist id="ni-categorias">
+                                            <option value="Videojuegos"></option>
+                                            <option value="Tecnología"></option>
+                                            <option value="Ciberseguridad"></option>
+                                            <option value="Series"></option>
+                                            <option value="Cine"></option>
+                                            <option value="Anime"></option>
+                                            <option value="Inteligencia artificial"></option>
+                                            <option value="Actualidad"></option>
+                                        </datalist>
+                                    </div>
+                                    <div class="col-5">
+                                        <label class="form-label" for="ni-fecha">Fecha</label>
+                                        <input type="date" class="form-control" id="ni-fecha">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label" for="ni-titular">Titular <span class="nt-valor" id="ni-titular-cont">0 / 160</span></label>
+                                        <input type="text" class="form-control" id="ni-titular" maxlength="160" placeholder="Titular de la noticia">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label" for="ni-entradilla">Entradilla <span class="nt-valor" id="ni-entradilla-cont">0 / 800</span></label>
+                                        <textarea class="form-control" id="ni-entradilla" rows="4" maxlength="800" placeholder="Una o dos frases que expliquen la noticia"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="nt-tarjeta">
+                                <h2 class="nt-tarjeta-tit"><i class="fas fa-image" aria-hidden="true"></i> Imagen de la noticia</h2>
+                                <div class="ni-imagen-zona">
+                                    <label class="ni-imagen-mini" for="ni-imagen" id="ni-imagen-mini" title="Elegir la imagen de la noticia">
+                                        <span>Elegir<br>imagen</span>
+                                    </label>
+                                    <input type="file" class="d-none" id="ni-imagen" accept="image/*">
+                                    <div class="flex-grow-1">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" id="ni-imagen-quitar" hidden><i class="fas fa-times" aria-hidden="true"></i> Quitar imagen</button>
+                                        <span class="nt-ayuda" id="ni-imagen-nombre">JPG, PNG o WebP. Se recorta sola en las cuatro piezas.</span>
+                                    </div>
+                                </div>
+                                <div class="ni-rangos mt-3">
+                                    <div>
+                                        <label class="form-label" for="ni-foco-x">Posición horizontal <span class="nt-valor" id="ni-foco-x-val">50 %</span></label>
+                                        <input type="range" class="form-range" id="ni-foco-x" min="0" max="1" step="0.01" value="0.5">
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="ni-foco-y">Posición vertical <span class="nt-valor" id="ni-foco-y-val">50 %</span></label>
+                                        <input type="range" class="form-range" id="ni-foco-y" min="0" max="1" step="0.01" value="0.5">
+                                    </div>
+                                    <div class="col-span-2" style="grid-column: 1 / -1;">
+                                        <label class="form-label" for="ni-zoom">Zoom de la imagen <span class="nt-valor" id="ni-zoom-val">100 %</span></label>
+                                        <input type="range" class="form-range" id="ni-zoom" min="1" max="2" step="0.01" value="1">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="nt-tarjeta">
+                                <h2 class="nt-tarjeta-tit"><i class="fas fa-circle-info" aria-hidden="true"></i> Plantilla aplicada</h2>
+                                <p class="nt-ayuda" style="margin-top:0">Cabecera <code>tetnews_nuevo.jpg</code> (1200 × 93), degradado <code>#1d2b43</code> → <code>#0b1220</code>, acento <code>#3ea6ff</code>, texto <code>#ffffff</code> y cajas <code>#0b0f14</code>. La fecha aparece en el pie de las cuatro piezas.</p>
+                            </div>
+                        </section>
+
+                        <!-- ---------- vista previa y descargas ---------- -->
+                        <section class="ni-preview" aria-label="Vista previa y descargas">
+                            <div class="ni-marco">
+                                <canvas id="ni-lienzo" width="1080" height="1350" aria-label="Vista previa de la pieza de noticia"></canvas>
+                            </div>
+
+                            <div class="ni-formatos" role="tablist" aria-label="Formato de la pieza">
+                                <button type="button" class="ni-formato-btn is-activo" role="tab" aria-selected="true" data-formato="4x5">
+                                    Portada 4:5
+                                    <small>1080 × 1350 · portada-4x5.png</small>
+                                </button>
+                                <button type="button" class="ni-formato-btn" role="tab" aria-selected="false" data-formato="1x1">
+                                    Cuadrado
+                                    <small>1080 × 1080 · cuadrado.png</small>
+                                </button>
+                                <button type="button" class="ni-formato-btn" role="tab" aria-selected="false" data-formato="9x16">
+                                    Historia
+                                    <small>1080 × 1920 · historia.png</small>
+                                </button>
+                                <button type="button" class="ni-formato-btn" role="tab" aria-selected="false" data-formato="16x9">
+                                    Horizontal
+                                    <small>1280 × 720 · horizontal.png</small>
+                                </button>
+                            </div>
+
+                            <div class="ni-descargas">
+                                <button type="button" class="btn btn-primary" id="ni-descargar-todas">
+                                    <i class="fas fa-file-zipper" aria-hidden="true"></i> Descargar las 4 piezas (.zip)
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" id="ni-descargar-actual">
+                                    <i class="fas fa-download" aria-hidden="true"></i> Descargar la que se ve
+                                </button>
+                            </div>
+                            <div class="ni-descargas" aria-label="Descargar cada pieza">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-descarga="4x5"><i class="fas fa-download" aria-hidden="true"></i> portada-4x5.png</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-descarga="1x1"><i class="fas fa-download" aria-hidden="true"></i> cuadrado.png</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-descarga="9x16"><i class="fas fa-download" aria-hidden="true"></i> historia.png</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-descarga="16x9"><i class="fas fa-download" aria-hidden="true"></i> horizontal.png</button>
+                            </div>
+                            <p class="nt-ayuda" id="ni-estado" role="status" aria-live="polite"></p>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="page-footer font-small text-light bg-tet-footer">
+        <div class="container tet-footer-grid">
+            <div class="tet-footer-col">
+                <img src="./public/img/Logotet.png" alt="Logo tet" class="footer-logo" loading="lazy" width="88" height="88">
+                <p class="tet-footer-tag">La tecnología tiene su espacio</p>
+                <a class="tet-footer-web" href="https://www.somostet.com" target="_blank" rel="noopener">somostet.com</a>
+            </div>
+            <div class="tet-footer-col">
+                <h2 class="tet-footer-title">Crear</h2>
+                <ul class="tet-footer-list">
+                    <li><a href="./noticias-imagenes.html">Noticias · 4 piezas</a></li>
+                    <li><a href="./noticias-video.html">Noticias · Reel de vídeo</a></li>
+                    <li><a href="./tet1.html">Noticias (tet 1)</a></li>
+                    <li><a href="./reelnoticias.html">Reel de noticias</a></li>
+                    <li><a href="./index.html">tet admin</a></li>
+                </ul>
+            </div>
+            <div class="tet-footer-col">
+                <h2 class="tet-footer-title">Redes</h2>
+                <ul class="tet-footer-list tet-footer-social">
+                    <li><a href="https://www.facebook.com/TuEspacioT/" target="_blank" rel="noopener"><i class="fab fa-facebook-f" aria-hidden="true"></i> Facebook</a></li>
+                    <li><a href="https://www.instagram.com/somostet/" target="_blank" rel="noopener"><i class="fab fa-instagram" aria-hidden="true"></i> Instagram</a></li>
+                    <li><a href="https://twitter.com/somostet" target="_blank" rel="noopener"><i class="fab fa-twitter" aria-hidden="true"></i> Twitter / X</a></li>
+                    <li><a href="https://www.youtube.com/channel/UCMcEqIcV15N-KW6NOeepmvg" target="_blank" rel="noopener"><i class="fab fa-youtube" aria-hidden="true"></i> YouTube</a></li>
+                </ul>
+            </div>
+            <div class="tet-footer-col">
+                <h2 class="tet-footer-title">Proyecto</h2>
+                <ul class="tet-footer-list">
+                    <li><a href="https://somostet.github.io/" target="_blank" rel="noopener">tet (sitio)</a></li>
+                    <li><a href="./index.html">tet admin</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+    <div class="tet-copy bg-tet-bar"><a href="https://somostet.github.io/" class="text-white">&copy; 2026 tet · tu espacio tecnológico</a></div>
+
+    <script src="./public/vendor/bootstrap5/js/bootstrap.bundle.min.js"></script>
+    <script src="./public/js/noticias-imagenes.js?v=ni2"></script>
+</body>
+
+</html>

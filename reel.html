@@ -128,7 +128,20 @@
                                 </div>
                                 <div class="col-6 col-md-4">
                                     <label class="form-label" for="reel-seccion">Sección (derecha)</label>
-                                    <input type="text" class="form-control" id="reel-seccion" value="Recomendaciones" maxlength="40">
+                                    <input type="text" class="form-control" id="reel-seccion" value="Recomendaciones" maxlength="40" list="reel-secciones" autocomplete="off">
+                                    <datalist id="reel-secciones">
+                                        <option value="Actualidad"></option>
+                                        <option value="Cine"></option>
+                                        <option value="Series"></option>
+                                        <option value="Videojuegos"></option>
+                                        <option value="Ciberseguridad"></option>
+                                        <option value="Animación"></option>
+                                        <option value="Tecnología"></option>
+                                        <option value="Ciencia"></option>
+                                        <option value="Cultura"></option>
+                                        <option value="Recomendaciones"></option>
+                                        <option value="Estrenos"></option>
+                                    </datalist>
                                 </div>
                             </div>
 
@@ -172,8 +185,17 @@
                                 </div>
 
                                 <div class="col-12 col-md-6">
-                                    <label class="form-label" for="reel-duracion">Cuánto se queda cada cuadro abierto <span class="reel-valor" id="reel-duracion-val">2,8 s</span></label>
-                                    <input type="range" class="form-range" id="reel-duracion" min="1.2" max="7" step="0.1" value="2.8">
+                                    <label class="form-label" for="reel-ajuste">Ajuste de imagen y vídeo</label>
+                                    <select class="form-select" id="reel-ajuste">
+                                        <option value="cover" selected>Cubrir (recorta los bordes)</option>
+                                        <option value="contain">Contener (con fondo)</option>
+                                        <option value="blur">Contener con fondo desenfocado</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="reel-duracion">Cuánto se queda cada cuadro abierto <span class="reel-valor" id="reel-duracion-val">12,0 s</span></label>
+                                    <input type="range" class="form-range" id="reel-duracion" min="1.2" max="30" step="0.1" value="12">
                                 </div>
                                 <div class="col-12 col-md-6">
                                     <label class="form-label" for="reel-transicion">Duración de abrir / cerrar <span class="reel-valor" id="reel-transicion-val">0,65 s</span></label>
@@ -319,7 +341,7 @@
 
     <script src="./public/vendor/bootstrap5/js/bootstrap.bundle.min.js"></script>
     <script src="./public/js/musica-lista.js?v=r1"></script>
-    <script src="./public/js/reel.js?v=r9"></script>
+    <script src="./public/js/reel.js?v=r11"></script>
 </body>
 
 </html>
