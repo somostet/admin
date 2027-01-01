@@ -784,7 +784,11 @@
                 lienzoFab.setDimensions({ width: w, height: h });
                 lienzoFab.backgroundColor = '#ffffff';
                 lienzoFab.setBackgroundImage(ruta, lienzoFab.renderAll.bind(lienzoFab), {
-                    originX: 'left', originY: 'top', width: w, height: h
+                    originX: 'left', originY: 'top',
+                    /* Fabric no escala con width/height: hay que darle scaleX/scaleY
+                       (si no, la imagen se dibuja a su tamaño natural y se recorta) */
+                    scaleX: w / img.naturalWidth,
+                    scaleY: h / img.naturalHeight
                 });
                 lienzoListo = true;
                 actualizaGrabar();
