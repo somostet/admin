@@ -102,6 +102,12 @@
     background: #05080f;
 }
 
+/* La cabecera es una franja muy ancha (1200 × 93): sin damero alrededor */
+.herr-canvas-wrap.cab-preview-wrap {
+    min-height: 0;
+    background: #05080f;
+}
+
 .herr-canvas-wrap.fondo-lienzo-wrap {
     padding: .5rem;
     max-height: 70vh;

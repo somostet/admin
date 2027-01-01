@@ -8,7 +8,7 @@
     var W = 1200;
     var H = 93;
     var CLAVE = 'tetCabeceras';
-    var FUENTE = '"Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif';
+    var FUENTE = 'Arial, "Helvetica Neue", Helvetica, sans-serif';
 
     var PALETA_DEFECTO = {
         fondo: '#1d2b43',
@@ -24,14 +24,14 @@
         nombre: 'tet news personalizada',
         textoIzq: 'somostet.com',
         textoDer: 'tet news',
-        fondoIzq1: '#03050b',
-        fondoIzq2: '#0b1230',
-        bloque1: '#0a2f92',
-        bloque2: '#001026',
-        separador1: '#eef0f3',
-        separador2: '#4a4a50',
-        textoIzqColor: '#eef2f8',
-        textoDerColor: '#f7f9fc',
+        fondoIzq1: '#000000',
+        fondoIzq2: '#01021a',
+        bloque1: '#082d8c',
+        bloque2: '#010c1c',
+        separador1: '#d4d5da',
+        separador2: '#6f7075',
+        textoIzqColor: '#ececee',
+        textoDerColor: '#eef1f6',
         paleta: PALETA_DEFECTO
     };
 
@@ -183,90 +183,109 @@
         ctx.save();
         ctx.scale(k, k);
 
-        /* fondo izquierdo (oscuro) */
+        /* fondo izquierdo (negro con un leve brillo gris hacia el centro) */
         var gL = ctx.createLinearGradient(0, 0, 470, 0);
         gL.addColorStop(0, c.fondoIzq1);
         gL.addColorStop(1, c.fondoIzq2);
         ctx.fillStyle = gL;
         ctx.fillRect(0, 0, W, H);
+        var gBrillo = ctx.createLinearGradient(70, 0, 330, 0);
+        gBrillo.addColorStop(0, 'rgba(255,255,255,0)');
+        gBrillo.addColorStop(0.5, 'rgba(255,255,255,0.07)');
+        gBrillo.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = gBrillo;
+        ctx.fillRect(0, 0, 470, H);
 
-        /* bloque azul a la derecha del separador */
+        /* bloque azul a la derecha del separador (borde inclinado −69 px) */
         ctx.save();
         ctx.beginPath();
-        ctx.moveTo(483, 0);
+        ctx.moveTo(481, 0);
         ctx.lineTo(W, 0);
         ctx.lineTo(W, H);
-        ctx.lineTo(414, H);
+        ctx.lineTo(412, H);
         ctx.closePath();
         ctx.clip();
-        var gB = ctx.createLinearGradient(450, 0, W, 0);
+        var gB = ctx.createLinearGradient(481, 0, W, 0);
         gB.addColorStop(0, c.bloque1);
         gB.addColorStop(1, c.bloque2);
         ctx.fillStyle = gB;
         ctx.fillRect(0, 0, W, H);
         var gV = ctx.createLinearGradient(0, 0, 0, H);
-        gV.addColorStop(0, 'rgba(255,255,255,0.06)');
-        gV.addColorStop(0.45, 'rgba(255,255,255,0)');
-        gV.addColorStop(1, 'rgba(0,0,0,0.18)');
+        gV.addColorStop(0, 'rgba(255,255,255,0.02)');
+        gV.addColorStop(0.4, 'rgba(255,255,255,0)');
+        gV.addColorStop(1, 'rgba(0,0,0,0.05)');
         ctx.fillStyle = gV;
         ctx.fillRect(0, 0, W, H);
         ctx.restore();
 
-        /* separador metálico: paralelogramo que cae 68 px de arriba a abajo.
-           Se dibuja en un espacio cortado para que el degradado siga la banda. */
+        /* separador metálico: paralelogramo que cae 69 px de arriba a abajo,
+           con el brillo concentrado en la parte alta (como el original). */
         ctx.save();
-        ctx.transform(1, 0, 68 / H, 1, 0, 0);
-        var gS = ctx.createLinearGradient(446, 0, 483, 0);
+        ctx.beginPath();
+        ctx.moveTo(446, 0);
+        ctx.lineTo(481, 0);
+        ctx.lineTo(412, H);
+        ctx.lineTo(377, H);
+        ctx.closePath();
+        ctx.clip();
+        var gS = ctx.createLinearGradient(446, 0, 481, 26);
         gS.addColorStop(0, c.separador2);
-        gS.addColorStop(0.22, mezclaHex(c.separador2, c.separador1, 0.55));
-        gS.addColorStop(0.5, c.separador1);
-        gS.addColorStop(0.78, mezclaHex(c.separador2, c.separador1, 0.55));
+        gS.addColorStop(0.24, mezclaHex(c.separador2, c.separador1, 0.55));
+        gS.addColorStop(0.55, c.separador1);
+        gS.addColorStop(0.84, mezclaHex(c.separador2, c.separador1, 0.45));
         gS.addColorStop(1, c.separador2);
         ctx.fillStyle = gS;
-        ctx.fillRect(446, 0, 37, H);
-        /* brillo superior de la banda */
-        var gSh = ctx.createLinearGradient(0, 0, 0, H);
-        gSh.addColorStop(0, 'rgba(255,255,255,0.35)');
-        gSh.addColorStop(0.35, 'rgba(255,255,255,0)');
-        gSh.addColorStop(1, 'rgba(0,0,0,0.22)');
-        ctx.fillStyle = gSh;
-        ctx.fillRect(446, 0, 37, H);
+        ctx.fillRect(370, 0, 120, H);
+        var gSombra = ctx.createLinearGradient(0, 0, 0, H);
+        gSombra.addColorStop(0, 'rgba(0,0,0,0.04)');
+        gSombra.addColorStop(0.38, 'rgba(0,0,0,0)');
+        gSombra.addColorStop(0.55, 'rgba(0,0,0,0.08)');
+        gSombra.addColorStop(1, 'rgba(0,0,0,0.6)');
+        ctx.fillStyle = gSombra;
+        ctx.fillRect(370, 0, 120, H);
+        var gDestello = ctx.createRadialGradient(452, 19, 2, 452, 19, 64);
+        gDestello.addColorStop(0, 'rgba(255,255,255,0.6)');
+        gDestello.addColorStop(0.32, 'rgba(255,255,255,0.24)');
+        gDestello.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = gDestello;
+        ctx.fillRect(370, 0, 120, H);
         ctx.restore();
 
-        /* texto izquierdo */
+        /* texto izquierdo: Arial Bold, alineado a la izquierda */
         var izq = (c.textoIzq || '').trim();
         if (izq) {
             ctx.save();
-            ctx.textBaseline = 'middle';
+            ctx.textBaseline = 'alphabetic';
             ctx.textAlign = 'left';
+            ajustaFuente(ctx, izq, 700, false, 50, 388, 18);
             ctx.fillStyle = c.textoIzqColor;
-            ctx.shadowColor = 'rgba(0,0,0,0.6)';
+            ctx.shadowColor = 'rgba(255,255,255,0.35)';
             ctx.shadowBlur = 4;
-            ctx.shadowOffsetY = 1;
-            if ('letterSpacing' in ctx) {
-                try { ctx.letterSpacing = '0.5px'; } catch (e) { }
-            }
-            ajustaFuente(ctx, izq, 800, false, 42, 392, 18);
-            ctx.fillText(izq, 16, H / 2 + 2);
+            ctx.fillText(izq, 21, 65);
+            ctx.shadowColor = 'rgba(0,0,0,0)';
+            ctx.shadowBlur = 0;
+            ctx.fillText(izq, 21, 65);
             ctx.restore();
         }
 
-        /* texto derecho, centrado en el bloque azul */
+        /* texto derecho: Arial Bold Italic, centrado en el bloque azul y con
+           el halo claro del original */
         var der = (c.textoDer || '').trim();
         if (der) {
-            var xIzqBloque = 483;
-            var xDerBloque = W - 16;
-            var cx = (xIzqBloque + xDerBloque) / 2 + 6;
-            var maxW = xDerBloque - xIzqBloque - 24;
+            var xIzqBloque = 481;
+            var cx = (xIzqBloque + W) / 2 + 5;
+            var maxW = W - xIzqBloque - 40;
             ctx.save();
-            ctx.textBaseline = 'middle';
+            ctx.textBaseline = 'alphabetic';
             ctx.textAlign = 'center';
+            ajustaFuente(ctx, der, 700, true, 71, maxW, 20);
             ctx.fillStyle = c.textoDerColor;
-            ctx.shadowColor = 'rgba(0,0,0,0.45)';
-            ctx.shadowBlur = 8;
-            ctx.shadowOffsetY = 2;
-            ajustaFuente(ctx, der, 800, true, 64, maxW, 20);
-            ctx.fillText(der, cx, H / 2 + 2);
+            ctx.shadowColor = 'rgba(190,220,255,0.8)';
+            ctx.shadowBlur = 10;
+            ctx.fillText(der, cx, 71);
+            ctx.shadowColor = 'rgba(0,0,0,0)';
+            ctx.shadowBlur = 0;
+            ctx.fillText(der, cx, 71);
             ctx.restore();
         }
 
