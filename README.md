@@ -35,11 +35,14 @@ En producción, GitHub Pages sirve `master/` en `/admin/`.
 | `collage.html` | Collage: varias fotos en una sola imagen con plantillas de celdas |
 | `reel.html` | Reel de cuadros: rejilla de portadas que se abren una a una y se exportan a vídeo |
 | `reelnoticias.html` | Reel de noticias: las portadas de tet 1 en vídeo con pop-up, zoom suave, entrada y salida de texto, vídeo por noticia y música |
+| `cabecera.html` | Generador de cabeceras `tet news` (textos, colores y paleta) guardadas en `localStorage` y disponibles en los editores |
+| `fondo.html` | Quitar fondo de imágenes en local: varita por color, pincel borrar/restaurar y PNG transparente |
+| `convertir.html` | Convertidor GIF ⇄ MP4: vídeo a GIF animado y GIF a MP4 (H.264) sin subir archivos |
 | `piper.html` | Voz neuronal con Piper (español) — no está en la portada; se llega desde la pestaña «Voz» de `video.html`; `noindex` |
 
 ## Portada (`index.html`)
 
-Rejilla con los **11 editores**, cada tarjeta con su categoría, su tamaño de
+Rejilla con los **13 editores y 3 herramientas**, cada tarjeta con su categoría, su tamaño de
 salida y una descripción de una línea, más filtros (Todos · Imágenes · GIF ·
 Vídeo · Collage) y los tres pasos del flujo. En el móvil son dos columnas y la tarjeta
 entera es pulsable. `public/js/portada.js` solo se ocupa de los filtros.
@@ -52,6 +55,33 @@ powershell -ExecutionPolicy Bypass -File tools/optimizar-imagenes-portada.ps1
 
 que aplana el alfa, las deja en 760 px de ancho y las guarda en JPEG (las
 cuadras, en PNG). El script borra la versión que no mejora.
+
+## Herramientas nuevas
+
+- **Cabecera tet news** (`cabecera.html` + `public/js/cabeceras.js`): reproduce la
+  cabecera de `public/img/bars/tetnews_nuevo.jpg` (1200×93) como canvas editable
+  (textos, degradados, separador y paleta de cinco colores). Las cabeceras se
+  guardan como JSON ligero en `localStorage` (`tetCabeceras`) y se exponen a los
+  editores con `window.tetCabeceras` (`listaParaEditores`, `dibujar`, `dataURL`).
+  Están disponibles en `tet1.html`, `noticias-imagenes.html`,
+  `noticias-video.html`, `reelnoticias.html`, `video.html` y `gif.html`; en
+  `noticias-imagenes.js` la paleta de la cabecera también actualiza los colores
+  de fondo, acento, texto y caja de las piezas. Exporta PNG al vuelo.
+- **Quitar fondo** (`fondo.html` + `public/js/fondo.js`): todo local sobre
+  `ImageData` (sin modelos ni red). Varita mágica contigua o global por
+  tolerancia, suavizado de borde, botón «Quitar fondo por bordes» (relleno desde
+  las cuatro esquinas), pincel de borrar/restaurar, deshacer y descarga en PNG
+  transparente. Trabaja hasta 1600 px por el lado mayor. El panel «Editar imagen»
+  de `public/js/editar.js` (tet 1, arte, miniaturas, creaciones y collage)
+  incluye el mismo botón «Quitar fondo» para la foto seleccionada.
+- **Convertidor GIF ⇄ MP4** (`convertir.html` + `public/js/convertir.js`):
+  - MP4/WebM → GIF: extrae fotogramas del `<video>` en un canvas y los codifica
+    con `gifenc` (vendorizado), con tramo, fps, ancho máximo y bucle.
+  - GIF → MP4: decodifica con `omggif` (`GifReader` vendorizado), compone
+    transparencia, *disposal* y retardos, y codifica H.264 con WebCodecs +
+    `mp4-muxer`; si no hay soporte, recurre a `MediaRecorder` (MP4 o WebM).
+  - Límite de 300 fotogramas por conversión, tamaños pares para H.264 y fondo
+    opaco configurable para la transparencia del GIF.
 
 ## Voz
 
@@ -162,7 +192,7 @@ navegador.
     subir y bajar la página.
   - El encaje se recalcula **al abrir la página** (no solo al girar el móvil) y
     también cuando cambia el área de trabajo, por ejemplo al abrir el dock.
-- **Edición de imagen** (`editar.js`, compartido por los 6 editores Fabric):
+- **Edición de imagen** (`editar.js`, compartido por los 5 editores Fabric):
   girar 90°, voltear horizontal/vertical, brillo/contraste/saturación con reset,
   **borrador** con tamaño y plumón (borde suave), y **recortar** arrastrando un
   marco. Todo deshacible. El panel aparece en el dock solo cuando hay una foto
@@ -240,7 +270,7 @@ navegador.
   añadir una pista: entrada en `musica-lista.js`, MP3 recortado en
   `public/audio/` y `node tools/embed-audio.js`.
 - **Accesibilidad**: Lighthouse (accesibilidad / buenas prácticas / SEO) da
-  1,00 / 1,00 / 1,00 en las 11 páginas, sin scroll horizontal en rail ni barra
+  1,00 / 1,00 / 1,00 en las páginas principales, sin scroll horizontal en rail ni barra
   superior, y objetivos táctiles de 24 px como mínimo.
 - PWA: service worker vanilla en `sw.js` (raíz) con caché de estáticos.
 
@@ -253,7 +283,11 @@ navegador.
 
 - Bootstrap 5.3.8 (vendor local)
 - Fabric.js 2.4.3, ReImg, FontAwesome 5.13
-- CSS propio en `public/css/style.css` (tokens de diseño en `:root`)
+- gifenc 1.0.3, omggif 1.0.10 (con exportación global añadida para `<script>`
+  clásico) y mp4-muxer 5.2.2 (vendor local, licencias en `public/vendor/`)
+- WebCodecs (`VideoEncoder`) con `MediaRecorder` como alternativa
+- CSS propio en `public/css/style.css` (tokens de diseño en `:root`) y
+  `public/css/herramientas.css` para las tres herramientas nuevas
 
 ## Documentación
 

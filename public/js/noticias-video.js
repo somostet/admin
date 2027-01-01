@@ -23,6 +23,22 @@
         }
     ];
 
+    /* Cabeceras personalizadas guardadas desde cabecera.html */
+    if (window.tetCabeceras && window.tetCabeceras.listaParaEditores) {
+        window.tetCabeceras.listaParaEditores().forEach(function (c) {
+            var p = (c.cfg && c.cfg.paleta) || {};
+            BARRAS.push({
+                url: c.url,
+                nombre: 'Cabecera: ' + c.nombre,
+                fondo: p.fondo || '#1d2b43',
+                fondo2: p.fondo2 || '#0b1220',
+                acento: p.acento || '#3ea6ff',
+                texto: p.texto || '#ffffff',
+                caja: p.caja || '#0b0f14'
+            });
+        });
+    }
+
     /* ---------- estado ---------- */
     var noticias = [];
 
@@ -281,7 +297,7 @@
             videoInicio: 0,
             videoFin: 0,
             duraVideo: true,
-            videoAudio: false,
+            videoAudio: true,
             videoFuente: null,
             videoCache: null,
             ajuste: '',
@@ -1868,9 +1884,14 @@
         c.videoRecorteListo = false;
         c.videoProbeToken++;
         c.recortarBandas = true;
-        /* un vídeo nuevo empieza ocupando la noticia entera; si se sustituye
-           otro, se respeta lo que hubiera elegido el usuario */
-        if (!teniaVideo) c.duraVideo = true;
+        /* un vídeo nuevo empieza ocupando la noticia entera, a pantalla
+           completa y con su sonido original; si se sustituye otro, se respeta
+           lo que hubiera elegido el usuario */
+        if (!teniaVideo) {
+            c.duraVideo = true;
+            c.videoAudio = true;
+            c.modo = 'video';
+        }
         var v = document.createElement('video');
         v.src = c.videoUrl;
         v.muted = !c.videoAudio;
@@ -1897,8 +1918,7 @@
             aviso('No se pudo abrir el vídeo «' + file.name + '»', 'danger');
         });
         c.video = v;
-        actualizaNombreVideo(i);
-        pintaTramo(i);
+        pintaLista();
         pintar(tActual);
     }
 

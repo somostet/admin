@@ -53,6 +53,51 @@
     var estado = document.getElementById('ni-estado');
     var btnDescargarTodas = document.getElementById('ni-descargar-todas');
     var btnDescargarActual = document.getElementById('ni-descargar-actual');
+    var inpBarra = document.getElementById('ni-barra');
+    var CABECERAS = (window.tetCabeceras && window.tetCabeceras.listaParaEditores)
+        ? window.tetCabeceras.listaParaEditores() : [];
+    var PALETA_DEFECTO = {
+        fondo: [29, 43, 67], fondo2: [11, 18, 32], acento: [62, 166, 255],
+        texto: [255, 255, 255], caja: [11, 15, 20]
+    };
+
+    function esc(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function hexRgb(hex, alt) {
+        if (typeof hex !== 'string') return alt;
+        hex = hex.trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
+            return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+        }
+        return alt;
+    }
+
+    function pintaSelectCabeceras() {
+        if (!inpBarra) return;
+        var html = '<option value="0">tet news · noticias (original)</option>';
+        CABECERAS.forEach(function (c, i) {
+            html += '<option value="' + (i + 1) + '">' + esc(c.nombre) + '</option>';
+        });
+        inpBarra.innerHTML = html;
+        inpBarra.value = '0';
+    }
+
+    function aplicaCabecera(c) {
+        if (!c) return;
+        var p = c.cfg && c.cfg.paleta ? c.cfg.paleta : {};
+        BG_TOP = hexRgb(p.fondo, PALETA_DEFECTO.fondo);
+        BG_BOTTOM = hexRgb(p.fondo2, PALETA_DEFECTO.fondo2);
+        ACCENT = hexRgb(p.acento, PALETA_DEFECTO.acento);
+        WHITE = hexRgb(p.texto, PALETA_DEFECTO.texto);
+        BOX = hexRgb(p.caja, PALETA_DEFECTO.caja);
+        BARRA_URL = c.url;
+        cargaBarra();
+        pinta();
+    }
 
     function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
     function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -748,6 +793,24 @@
         btnDescargarTodas.addEventListener('click', descargarTodas);
     }
 
+    if (inpBarra) {
+        inpBarra.addEventListener('change', function () {
+            var i = parseInt(inpBarra.value, 10) || 0;
+            if (i <= 0) {
+                BG_TOP = PALETA_DEFECTO.fondo.slice();
+                BG_BOTTOM = PALETA_DEFECTO.fondo2.slice();
+                ACCENT = PALETA_DEFECTO.acento.slice();
+                WHITE = PALETA_DEFECTO.texto.slice();
+                BOX = PALETA_DEFECTO.caja.slice();
+                BARRA_URL = './public/img/bars/tetnews_nuevo.jpg';
+                cargaBarra();
+                pinta();
+                return;
+            }
+            aplicaCabecera(CABECERAS[i - 1]);
+        });
+    }
+
     document.addEventListener('visibilitychange', function () {
         if (!document.hidden) pinta();
     });
@@ -762,6 +825,7 @@
             inpEntradilla.value = 'La experiencia permite explorar la Tierra de Ooo junto a Finn, Jake, la Dulce Princesa y Marceline, con mazmorras inspiradas en episodios de la serie.';
         }
         actualizaContadores();
+        pintaSelectCabeceras();
         cargaBarra();
         pinta();
     }

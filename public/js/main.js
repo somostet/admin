@@ -872,6 +872,24 @@ var PLANTILLAS = [
     { img: barEstrenosAmarillo, barra: barEstrenosAmarillo, color: 'color', arte: false }
 ];
 
+/* Cabeceras personalizadas guardadas desde cabecera.html: se añaden al final
+   del selector y de la tabla de plantillas como PNG (data URL) para que
+   funcionen igual en http y en file://. */
+(function cargaCabecerasGuardadas() {
+    if (!window.tetCabeceras) return;
+    var sel = document.getElementById('plantilla');
+    var lista = window.tetCabeceras.listaParaEditores();
+    lista.forEach(function (c) {
+        var i = PLANTILLAS.length;
+        PLANTILLAS.push({ img: c.url, barra: c.url, color: 'color', arte: false });
+        if (!sel) return;
+        var opt = document.createElement('option');
+        opt.value = String(i);
+        opt.textContent = 'Cabecera: ' + c.nombre;
+        sel.appendChild(opt);
+    });
+})();
+
 /* Imagen de la plantilla que toca: solo si es el dibujo. */
 function imgDePlantilla(t) {
     return (t && t.arte) ? t.img : null;

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <!-- CSP: solo en http/https; en file:// no se inyecta para no romper el modo doble-clic -->
+    <script>
+        if (location.protocol === 'http:' || location.protocol === 'https:') {
+            var csp = document.createElement('meta');
+            csp.setAttribute('http-equiv', 'Content-Security-Policy');
+            csp.content = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none';";
+            document.head.appendChild(csp);
+            if (window.top !== window.self) { try { window.top.location = location.href; } catch (e) { } }
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1d2b43">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" href="./public/img/Logotet.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="tet admin">
+    <link rel="shortcut icon" href="./public/img/Logotet.png" type="image/x-icon">
+    <meta name="description" content="Convierte vídeo MP4 a GIF animado y GIF animado a MP4 en tu navegador: sin subir archivos, con gifenc, omggif, WebCodecs y mp4-muxer.">
+    <title>tet admin · Convertidor GIF ⇄ MP4</title>
+    <script>
+        try { document.documentElement.setAttribute('data-theme', localStorage.getItem('tetTema') || 'dark'); }
+        catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
+    </script>
+    <link rel="stylesheet" href="./public/vendor/bootstrap5/css/bootstrap.min.css">
+    <link rel="stylesheet" href="./public/vendor/fontawesome_5_13_0/css/all.min.css">
+    <link rel="stylesheet" href="./public/css/style.css?v=r34">
+    <link rel="stylesheet" href="./public/css/shell.css?v=sp45">
+    <link rel="stylesheet" href="./public/css/noticias.css?v=nt2">
+    <link rel="stylesheet" href="./public/css/herramientas.css?v=h2">
+</head>
+
+<body>
+    <nav class="navbar navbar-dark bg-tet-nav tet-nav" aria-label="Navegación principal">
+        <a class="navbar-brand" href="index.html">
+            <img src="./public/img/Logotet.png" alt="" class="tet-nav-logo" width="32" height="32">
+            <span class="tet-nav-name">tet admin <span class="tet-nav-accent">canvas</span></span>
+        </a>
+        <ul class="navbar-nav tet-nav-menu">
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-layer-group" aria-hidden="true"></i><span class="tet-nav-toggle-txt">Editores</span></a>
+                <ul class="dropdown-menu tet-dd">
+                    <li><a class="dropdown-item" href="./noticias-imagenes.html">Noticias · 4 piezas <span class="tet-dd-sub">nuevo</span></a></li>
+                    <li><a class="dropdown-item" href="./noticias-video.html">Noticias · Reel de vídeo <span class="tet-dd-sub">nuevo</span></a></li>
+                    <li><a class="dropdown-item" href="./tet1.html">Noticias <span class="tet-dd-sub">tet 1</span></a></li>
+                    <li><a class="dropdown-item" href="./tet2.html">Clases animadas <span class="tet-dd-sub">tet 2</span></a></li>
+                    <li><a class="dropdown-item" href="./dictet.html">Diccionario animado <span class="tet-dd-sub">tet 3</span></a></li>
+                    <li><a class="dropdown-item" href="./art.html">Arte <span class="tet-dd-sub">tet 4</span></a></li>
+                    <li><a class="dropdown-item" href="./miniatura.html">Miniaturas <span class="tet-dd-sub">tet 5</span></a></li>
+                    <li><a class="dropdown-item" href="./modcre.html">Creaciones <span class="tet-dd-sub">tet 6</span></a></li>
+                    <li><a class="dropdown-item" href="./gif.html">GIF animado <span class="tet-dd-sub">gif</span></a></li>
+                    <li><a class="dropdown-item" href="./video.html">Vídeo <span class="tet-dd-sub">video</span></a></li>
+                    <li><a class="dropdown-item" href="./collage.html">Collage <span class="tet-dd-sub">collage</span></a></li>
+                    <li><a class="dropdown-item" href="./reel.html">Reel de cuadros <span class="tet-dd-sub">reel</span></a></li>
+                    <li><a class="dropdown-item" href="./reelnoticias.html">Reel de noticias <span class="tet-dd-sub">reel tet 1</span></a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="./cabecera.html">Cabecera tet news <span class="tet-dd-sub">nuevo</span></a></li>
+                    <li><a class="dropdown-item" href="./fondo.html">Quitar fondo <span class="tet-dd-sub">nuevo</span></a></li>
+                    <li><a class="dropdown-item" href="./convertir.html" aria-current="page">Convertidor GIF ⇄ MP4 <span class="tet-dd-sub">nuevo</span></a></li>
+                </ul>
+            </li>
+        </ul>
+        <div class="navbar-social">
+            <a href="https://www.facebook.com/TuEspacioT/" target="_blank" rel="noopener" aria-label="Facebook de tet" title="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+            <a href="https://www.instagram.com/somostet/" target="_blank" rel="noopener" aria-label="Instagram de tet" title="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+            <a href="https://twitter.com/somostet" target="_blank" rel="noopener" aria-label="Twitter / X de tet" title="Twitter / X"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+            <a href="https://www.youtube.com/channel/UCMcEqIcV15N-KW6NOeepmvg" target="_blank" rel="noopener" aria-label="YouTube de tet" title="YouTube"><i class="fab fa-youtube" aria-hidden="true"></i></a>
+        </div>
+    </nav>
+
+    <main class="container-fluid py-3 pb-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-11">
+                <div class="nt-caja">
+                    <div class="nt-cabecera">
+                        <div>
+                            <h1><i class="fas fa-exchange-alt" aria-hidden="true"></i> Convertidor GIF ⇄ MP4</h1>
+                            <p class="nt-subtitulo">Pasa un vídeo a GIF animado o un GIF animado a vídeo MP4 sin salir del navegador: los archivos no se suben a ningún servidor.</p>
+                        </div>
+                        <div class="nt-atajos">
+                            <a class="btn btn-outline-secondary" href="./gif.html"><i class="fas fa-film" aria-hidden="true"></i> GIF animado</a>
+                            <a class="btn btn-outline-secondary" href="./index.html"><i class="fas fa-home" aria-hidden="true"></i> Inicio</a>
+                        </div>
+                    </div>
+
+                    <div class="herr-tabs" role="tablist" aria-label="Sentido de la conversión">
+                        <button type="button" class="herr-tab is-activo" data-cv-tab="mp4gif" role="tab" aria-selected="true">
+                            <i class="fas fa-file-video" aria-hidden="true"></i> Vídeo MP4 → GIF
+                        </button>
+                        <button type="button" class="herr-tab" data-cv-tab="gifmp4" role="tab" aria-selected="false">
+                            <i class="fas fa-film" aria-hidden="true"></i> GIF → MP4
+                        </button>
+                    </div>
+
+                    <!-- ================= MP4 → GIF ================= -->
+                    <div class="herr-panel" data-cv-panel="mp4gif">
+                        <div class="herr-layout">
+                            <div class="herr-col">
+                                <section class="herr-tarjeta" aria-labelledby="mg-tit-origen">
+                                    <h2 class="herr-tarjeta-tit" id="mg-tit-origen"><i class="fas fa-video" aria-hidden="true"></i> Vídeo de origen</h2>
+                                    <label class="herr-drop" id="mg-soltar" for="mg-archivo">
+                                        <i class="fas fa-cloud-upload-alt" aria-hidden="true"></i>
+                                        <strong>Elige un vídeo o arrástralo aquí</strong>
+                                        <small>MP4, WebM o MOV · se lee en tu dispositivo</small>
+                                    </label>
+                                    <input type="file" class="d-none" id="mg-archivo" accept="video/mp4,video/webm,video/quicktime,video/*">
+                                    <p class="herr-ayuda" id="mg-info">Aún no hay vídeo cargado.</p>
+                                    <div class="herr-media mt-2" id="mg-media" hidden>
+                                        <video id="mg-video" controls playsinline muted preload="metadata"></video>
+                                    </div>
+                                </section>
+
+                                <section class="herr-resultado" id="mg-resultado" hidden aria-live="polite">
+                                    <h2 class="herr-tarjeta-tit"><i class="fas fa-check-circle" aria-hidden="true"></i> GIF generado</h2>
+                                    <div class="herr-media" style="min-height:120px;max-height:360px">
+                                        <img id="mg-result-img" alt="Vista previa del GIF generado">
+                                    </div>
+                                    <p class="herr-resultado-meta" id="mg-peso"></p>
+                                    <div class="herr-acciones">
+                                        <a class="btn btn-primary" id="mg-descargar" download="video.gif" href="#"><i class="fas fa-download" aria-hidden="true"></i> Descargar GIF</a>
+                                    </div>
+                                </section>
+                            </div>
+
+                            <div class="herr-col">
+                                <section class="herr-tarjeta" aria-labelledby="mg-tit-ajustes">
+                                    <h2 class="herr-tarjeta-tit" id="mg-tit-ajustes"><i class="fas fa-sliders-h" aria-hidden="true"></i> Ajustes del GIF</h2>
+                                    <div class="herr-grid-2 mb-2">
+                                        <div>
+                                            <label class="form-label" for="mg-inicio">Inicio (s)</label>
+                                            <input type="number" class="form-control" id="mg-inicio" min="0" step="0.1" value="0" inputmode="decimal">
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="mg-fin">Fin (s)</label>
+                                            <input type="number" class="form-control" id="mg-fin" min="0" step="0.1" value="5" inputmode="decimal">
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="mg-fps">Fotogramas/s</label>
+                                            <select class="form-select" id="mg-fps">
+                                                <option value="5">5</option>
+                                                <option value="8">8</option>
+                                                <option value="10">10</option>
+                                                <option value="12" selected>12</option>
+                                                <option value="15">15</option>
+                                                <option value="20">20</option>
+                                                <option value="24">24</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="mg-ancho">Ancho máximo (px)</label>
+                                            <input type="number" class="form-control" id="mg-ancho" min="120" max="1200" step="20" value="480" inputmode="numeric">
+                                        </div>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="mg-bucle" checked>
+                                        <label class="form-check-label" for="mg-bucle">Reproducir en bucle</label>
+                                    </div>
+                                    <div class="herr-acciones">
+                                        <button type="button" class="btn btn-primary" id="mg-btn" disabled><i class="fas fa-magic" aria-hidden="true"></i> Convertir a GIF</button>
+                                    </div>
+                                    <div class="herr-progreso" id="mg-prog" role="progressbar" aria-label="Progreso de conversión" aria-valuemin="0" aria-valuemax="100" hidden>
+                                        <div class="herr-progreso-bar" id="mg-prog-bar"></div>
+                                    </div>
+                                    <p class="herr-estado" id="mg-estado" role="status" aria-live="polite"></p>
+                                    <p class="herr-ayuda">Se capturan los fotogramas del tramo elegido y se codifican con <code>gifenc</code> a 256 colores. Los vídeos no tienen sonido en el GIF. El máximo es de <strong>300 fotogramas</strong>: si el tramo a esos fps lo supera, se ajustan los fps automáticamente para no bloquear el navegador.</p>
+                                    <p class="herr-ayuda">La salida se ve en la tarjeta «GIF generado». Si quieres montar un GIF con imágenes sueltas o con plantillas de tet, usa el editor <a href="./gif.html">GIF animado</a>.</p>
+                                </section>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ================= GIF → MP4 ================= -->
+                    <div class="herr-panel" data-cv-panel="gifmp4" hidden>
+                        <div class="herr-layout">
+                            <div class="herr-col">
+                                <section class="herr-tarjeta" aria-labelledby="gm-tit-origen">
+                                    <h2 class="herr-tarjeta-tit" id="gm-tit-origen"><i class="fas fa-image" aria-hidden="true"></i> GIF de origen</h2>
+                                    <label class="herr-drop" id="gm-soltar" for="gm-archivo">
+                                        <i class="fas fa-cloud-upload-alt" aria-hidden="true"></i>
+                                        <strong>Elige un GIF o arrástralo aquí</strong>
+                                        <small>GIF animado · se decodifica en tu dispositivo</small>
+                                    </label>
+                                    <input type="file" class="d-none" id="gm-archivo" accept="image/gif,.gif">
+                                    <p class="herr-ayuda" id="gm-info">Aún no hay GIF cargado.</p>
+                                    <div class="herr-media mt-2" id="gm-media" hidden>
+                                        <img id="gm-original" alt="Vista previa del GIF original">
+                                    </div>
+                                </section>
+
+                                <section class="herr-resultado" id="gm-resultado" hidden aria-live="polite">
+                                    <h2 class="herr-tarjeta-tit"><i class="fas fa-check-circle" aria-hidden="true"></i> Vídeo generado</h2>
+                                    <div class="herr-media" style="min-height:140px;max-height:400px">
+                                        <video id="gm-video-res" controls playsinline></video>
+                                    </div>
+                                    <p class="herr-resultado-meta" id="gm-peso"></p>
+                                    <div class="herr-acciones">
+                                        <a class="btn btn-primary" id="gm-descargar" download="animacion.mp4" href="#"><i class="fas fa-download" aria-hidden="true"></i> Descargar vídeo</a>
+                                    </div>
+                                </section>
+                            </div>
+
+                            <div class="herr-col">
+                                <section class="herr-tarjeta" aria-labelledby="gm-tit-ajustes">
+                                    <h2 class="herr-tarjeta-tit" id="gm-tit-ajustes"><i class="fas fa-sliders-h" aria-hidden="true"></i> Ajustes del vídeo</h2>
+                                    <div class="herr-grid-2 mb-2">
+                                        <div>
+                                            <label class="form-label" for="gm-fondo">Fondo (para zonas transparentes)</label>
+                                            <input type="color" class="form-control form-control-color w-100" id="gm-fondo" value="#ffffff" title="Color de fondo para la transparencia del GIF">
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="gm-ancho">Ancho máximo (px)</label>
+                                            <input type="number" class="form-control" id="gm-ancho" min="0" max="1920" step="20" value="1080" inputmode="numeric">
+                                            <div class="form-text">0 = conservar el tamaño original. Se redondea a dimensiones pares para H.264.</div>
+                                        </div>
+                                    </div>
+                                    <div class="herr-acciones">
+                                        <button type="button" class="btn btn-primary" id="gm-btn" disabled><i class="fas fa-magic" aria-hidden="true"></i> Convertir a MP4</button>
+                                    </div>
+                                    <div class="herr-progreso" id="gm-prog" role="progressbar" aria-label="Progreso de conversión" aria-valuemin="0" aria-valuemax="100" hidden>
+                                        <div class="herr-progreso-bar" id="gm-prog-bar"></div>
+                                    </div>
+                                    <p class="herr-estado" id="gm-estado" role="status" aria-live="polite"></p>
+                                    <p class="herr-ayuda" id="gm-nota"></p>
+                                    <p class="herr-ayuda">El GIF animado se decodifica con <code>omggif</code>, se compone cada fotograma respetando su transparencia y su temporización (los retardos de 0 o 1 centésimas se tratan como 10 centésimas) y se codifica en H.264 con <code>WebCodecs</code> + <code>mp4-muxer</code>. El GIF no tiene audio. Si supera <strong>300 fotogramas</strong>, se convierten los primeros 300.</p>
+                                    <p class="herr-ayuda">Si el navegador no soporta WebCodecs o H.264, se usa <code>MediaRecorder</code> como alternativa; en ese caso el archivo puede ser WebM cuando MP4 no está disponible.</p>
+                                </section>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="page-footer font-small text-light bg-tet-footer">
+        <div class="container tet-footer-grid">
+            <div class="tet-footer-col">
+                <img src="./public/img/Logotet.png" alt="Logo tet" class="footer-logo" loading="lazy" width="88" height="88">
+                <p class="tet-footer-tag">La tecnología tiene su espacio</p>
+                <a class="tet-footer-web" href="https://www.somostet.com" target="_blank" rel="noopener">somostet.com</a>
+            </div>
+            <div class="tet-footer-col">
+                <h2 class="tet-footer-title">Crear</h2>
+                <ul class="tet-footer-list">
+                    <li><a href="./noticias-imagenes.html">Noticias · 4 piezas</a></li>
+                    <li><a href="./noticias-video.html">Noticias · Reel de vídeo</a></li>
+                    <li><a href="./tet1.html">Noticias (tet 1)</a></li>
+                    <li><a href="./reelnoticias.html">Reel de noticias</a></li>
+                    <li><a href="./cabecera.html">Cabecera tet news</a></li>
+                    <li><a href="./fondo.html">Quitar fondo</a></li>
+                    <li><a href="./convertir.html">Convertidor GIF ⇄ MP4</a></li>
+                    <li><a href="./index.html">tet admin</a></li>
+                </ul>
+            </div>
+            <div class="tet-footer-col">
+                <h2 class="tet-footer-title">Redes</h2>
+                <ul class="tet-footer-list tet-footer-social">
+                    <li><a href="https://www.facebook.com/TuEspacioT/" target="_blank" rel="noopener"><i class="fab fa-facebook-f" aria-hidden="true"></i> Facebook</a></li>
+                    <li><a href="https://www.instagram.com/somostet/" target="_blank" rel="noopener"><i class="fab fa-instagram" aria-hidden="true"></i> Instagram</a></li>
+                    <li><a href="https://twitter.com/somostet" target="_blank" rel="noopener"><i class="fab fa-twitter" aria-hidden="true"></i> Twitter / X</a></li>
+                    <li><a href="https://www.youtube.com/channel/UCMcEqIcV15N-KW6NOeepmvg" target="_blank" rel="noopener"><i class="fab fa-youtube" aria-hidden="true"></i> YouTube</a></li>
+                </ul>
+            </div>
+            <div class="tet-footer-col">
+                <h2 class="tet-footer-title">Proyecto</h2>
+                <ul class="tet-footer-list">
+                    <li><a href="https://somostet.github.io/" target="_blank" rel="noopener">tet (sitio)</a></li>
+                    <li><a href="./index.html">tet admin</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+    <div class="tet-copy bg-tet-bar"><a href="https://somostet.github.io/" class="text-white">&copy; 2026 tet · tu espacio tecnológico</a></div>
+
+    <script src="./public/vendor/bootstrap5/js/bootstrap.bundle.min.js"></script>
+    <script src="./public/vendor/gifenc/gifenc.js"></script>
+    <script src="./public/vendor/omggif/omggif.js"></script>
+    <script src="./public/vendor/mp4-muxer/mp4-muxer.js"></script>
+    <script src="./public/js/convertir.js?v=cv2"></script>
+</body>
+
+</html>

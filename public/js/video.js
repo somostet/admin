@@ -2881,11 +2881,13 @@
     var BARRA_RATIO = 93 / 1200;
     var plantillaActiva = 'ninguna';   // R6/Q1f: 'blanco' | 'news' | 'newsnuevo' | 'somostet' | 'estrenosrojo' | 'estrenosazul'
     var barraPos = 'arriba';            // R8: 'arriba' | 'abajo' (sin «ambas»)
+    var barrasCustom = {};              // cabeceras guardadas: 'cabecera:<id>' → { img, lista }
 
     /* Q1f · barra que corresponde a la plantilla elegida. `segmento` solo lo
        usa somostet: su PNG es un trozo (407×93) que se pega sobre negro; el
        resto de encabezados ocupa el ancho completo. */
     function barraDePlantilla() {
+        if (barrasCustom[plantillaActiva]) return barrasCustom[plantillaActiva];
         switch (plantillaActiva) {
             case 'news': return { img: barraNews, lista: barraNewsLista };
             case 'newsnuevo': return { img: barraNewsNuevo, lista: barraNewsNuevoLista };
@@ -3003,6 +3005,41 @@
             function (v) { barraEstrenosRojoLista = v; }, 'Estrenos Streaming (rojo)');
         cargaBarra(barraEstrenosAzul, RUTA_BARRA_ESTRENOS_AZUL,
             function (v) { barraEstrenosAzulLista = v; }, 'Estrenos Streaming (azul)');
+        cargaCabecerasCustom();
+    }
+
+    /* Cabeceras personalizadas guardadas desde cabecera.html: se añaden al
+       selector como «cabecera:<id>» y se cargan como PNG data URL, igual que
+       las de serie. */
+    function cargaCabecerasCustom() {
+        if (!window.tetCabeceras || !window.tetCabeceras.listaParaEditores) return;
+        window.tetCabeceras.listaParaEditores().forEach(function (c) {
+            var val = 'cabecera:' + c.id;
+            if (selPlantilla) {
+                var existe = false;
+                for (var i = 0; i < selPlantilla.options.length; i++) {
+                    if (selPlantilla.options[i].value === val) { existe = true; break; }
+                }
+                if (!existe) {
+                    var o = document.createElement('option');
+                    o.value = val;
+                    o.textContent = 'Cabecera: ' + c.nombre;
+                    selPlantilla.appendChild(o);
+                }
+            }
+            var img = new Image();
+            var reg = { img: img, lista: false };
+            barrasCustom[val] = reg;
+            img.onload = function () {
+                reg.lista = true;
+                if (plantillaActiva === val) repintarSuperp();
+            };
+            img.onerror = function () {
+                reg.lista = false;
+                if (plantillaActiva === val) aviso('No se pudo cargar la cabecera «' + c.nombre + '»', 'danger');
+            };
+            img.src = c.url;
+        });
     }
 
     /* Q3 · el mapa de plantillas data: puede llegar tarde (en file:// se

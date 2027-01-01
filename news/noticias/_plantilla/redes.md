@@ -1,31 +1,19 @@
-# Descripciones para redes · {{TITULAR}}
-
-## Instagram
-{{COPY_INSTAGRAM}}
+# Descripciones para redes - {{TITULAR}}
 
 ## Facebook
 {{COPY_FACEBOOK}}
 
-## X (Twitter)
-{{COPY_X}}
-
-## LinkedIn
-{{COPY_LINKEDIN}}
-
-## TikTok
-{{COPY_TIKTOK}}
+## Instagram
+{{COPY_INSTAGRAM}}
 
 ## Threads
 {{COPY_THREADS}}
 
-## Bluesky
-{{COPY_BLUESKY}}
+## TikTok
+{{COPY_TIKTOK}}
 
-## Mastodon
-{{COPY_MASTODON}}
-
-## WhatsApp / Telegram
-{{COPY_WHATSAPP}}
+## X (Twitter)
+{{COPY_X}}
 
 ## YouTube
 - **Título:** {{TITULO_YOUTUBE}}

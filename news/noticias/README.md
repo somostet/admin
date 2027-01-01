@@ -39,8 +39,10 @@ AAAA-MM-DD-slug/
 
 - **Vídeos de los enlaces:** se descargan siempre que el enlace incluya vídeo
   (artículo, X, YouTube, TikTok, Instagram, etc.) y se guardan en
-  `videos/originales/`. Si el vídeo se usa en el reel, se recorta/adapta a 9:16
-  y se acredita en `texto.md` y `metadata.json`.
+  `videos/originales/`. Si la noticia incluye vídeo, el reel usa el archivo
+  **completo, desde el inicio hasta el final, con su audio original** (sin
+  recortar el clip y sin música de fondo mientras suena el vídeo). Solo se
+  adapta la imagen a 9:16 y se acredita en `texto.md` y `metadata.json`.
 - **Búsqueda de imágenes:** además de generar las piezas con IA, se buscan
   imágenes reales del tema y se guardan en `imagenes/busqueda/`. Cada imagen
   anota en `metadata.json` su URL de origen, autor y licencia; solo se usan en
@@ -50,8 +52,8 @@ AAAA-MM-DD-slug/
 
 ## Redes cubiertas en `redes.md`
 
-Instagram, Facebook, X, LinkedIn, TikTok, Threads, Bluesky, Mastodon,
-WhatsApp/Telegram y YouTube (título, descripción y miniatura).
+Solo **Facebook, Instagram, Threads, TikTok, X y YouTube** (título,
+descripción y etiquetas). No se generan textos para otras redes.
 
 ## Plantilla obligatoria: tet news (nuevo)
 

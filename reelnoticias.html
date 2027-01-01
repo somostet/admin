@@ -61,6 +61,10 @@
                     <li><a class="dropdown-item" href="./collage.html">Collage <span class="tet-dd-sub">collage</span></a></li>
                     <li><a class="dropdown-item" href="./reel.html">Reel de cuadros <span class="tet-dd-sub">reel</span></a></li>
                     <li><a class="dropdown-item" href="./reelnoticias.html" aria-current="page">Reel de noticias <span class="tet-dd-sub">reel tet 1</span></a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="./cabecera.html">Cabecera tet news <span class="tet-dd-sub">nuevo</span></a></li>
+                    <li><a class="dropdown-item" href="./fondo.html">Quitar fondo <span class="tet-dd-sub">nuevo</span></a></li>
+                    <li><a class="dropdown-item" href="./convertir.html">Convertidor GIF ⇄ MP4 <span class="tet-dd-sub">nuevo</span></a></li>
                 </ul>
             </li>
         </ul>
@@ -123,6 +127,18 @@
                     <div class="tab-content reel-contenido" id="rn-contenido">
                         <!-- ---------- guion ---------- -->
                         <section class="tab-pane fade show active" id="rn-pane-guion" role="tabpanel" aria-labelledby="rn-tab-guion" tabindex="0">
+                            <div class="row g-3 rn-proyecto-campos mb-3">
+                                <div class="col-12 col-md-8">
+                                    <label class="form-label" for="rn-proyecto">Proyecto / guion guardado</label>
+                                    <select class="form-select" id="rn-proyecto"></select>
+                                    <div class="form-text">Carga un guion completo con su cabecera, colores, duración, música y noticias. «Estrenos anime · diciembre 2026» trae las 15 noticias del bloque de anime con la cabecera <strong>Estrenos · rojo</strong> y la misma duración para cada una. También puedes abrir <code>reelnoticias.html?proyecto=estrenos-anime-dic-2026</code>.</div>
+                                </div>
+                                <div class="col-12 col-md-4 d-flex align-items-end">
+                                    <button type="button" class="btn btn-outline-primary w-100" id="rn-cargar-proyecto">
+                                        <i class="fas fa-folder-open" aria-hidden="true"></i> Cargar proyecto
+                                    </button>
+                                </div>
+                            </div>
                             <div class="row g-3 rn-cabecera-campos">
                                 <div class="col-12 col-md-7">
                                     <label class="form-label" for="rn-barra">Cabecera (plantilla de tet 1)</label>
@@ -423,6 +439,9 @@
                     <li><a href="./collage.html">Collage</a></li>
                     <li><a href="./reel.html">Reel de cuadros</a></li>
                     <li><a href="./reelnoticias.html">Reel de noticias</a></li>
+                    <li><a href="./cabecera.html">Cabecera tet news</a></li>
+                    <li><a href="./fondo.html">Quitar fondo</a></li>
+                    <li><a href="./convertir.html">Convertidor GIF ⇄ MP4</a></li>
                 </ul>
             </div>
             <div class="tet-footer-col">
@@ -447,7 +466,9 @@
 
     <script src="./public/vendor/bootstrap5/js/bootstrap.bundle.min.js"></script>
     <script src="./public/js/musica-lista.js?v=r1"></script>
-    <script src="./public/js/reelnoticias.js?v=rn10"></script>
+    <script src="./public/js/reelnoticias-proyectos.js?v=rn1"></script>
+    <script src="./public/js/cabeceras.js?v=c1"></script>
+    <script src="./public/js/reelnoticias.js?v=rn12"></script>
 </body>
 
 </html>

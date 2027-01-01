@@ -680,6 +680,12 @@
         ['./public/img/bars/somostetArt.png', 'artículo'],
         ['./public/img/bars/somostetBlanco.png', 'blanco']
     ];
+    /* Cabeceras personalizadas guardadas desde cabecera.html */
+    if (window.tetCabeceras && window.tetCabeceras.listaParaEditores) {
+        window.tetCabeceras.listaParaEditores().forEach(function (c) {
+            PLANTILLAS_GIF.push([c.url, 'Cabecera: ' + c.nombre]);
+        });
+    }
     var selTplGif = document.getElementById('gif-lienzo-plantilla');
     var btnRotar = document.getElementById('gif-lienzo-rotar');
     var inpDur = document.getElementById('gif-lienzo-duracion');

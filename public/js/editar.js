@@ -117,6 +117,19 @@
             '</label>' +
         '</div>' +
 
+        '<div class="ed-grupo ed-fondo">' +
+            '<span class="ed-etiqueta">Quitar fondo</span>' +
+            '<div class="ed-fila">' +
+                '<button type="button" class="ed-btn" data-ed="quitar-fondo" title="Quitar el fondo conectado a las esquinas de la foto" aria-label="Quitar el fondo de la foto"><i class="fas fa-magic" aria-hidden="true"></i><span class="ed-txt">quitar fondo</span></button>' +
+            '</div>' +
+            '<label class="ed-rango">' +
+                '<span>Tolerancia</span>' +
+                '<input type="range" min="5" max="120" step="5" value="40" data-ed="tol-fondo" aria-label="Tolerancia de color para quitar el fondo">' +
+                '<output>40 %</output>' +
+            '</label>' +
+            '<p class="ed-pista">Quita el fondo liso o degradado que rodea al sujeto desde las cuatro esquinas. Los bordes transparentes se ven sobre el lienzo; si sobra alguna zona, usa el borrador o la página <strong>Quitar fondo</strong>.</p>' +
+        '</div>' +
+
         '<div class="ed-grupo ed-recorte">' +
             '<span class="ed-etiqueta">Recortar</span>' +
             '<div class="ed-fila">' +
@@ -350,6 +363,121 @@
         canvas.renderAll();
     }
 
+    /* ---------- quitar fondo ----------
+       Mismo criterio que la página fondo.html: relleno por inundación desde
+       las cuatro esquinas sobre los píxeles de la foto. Devuelve un canvas
+       nuevo con transparencia o null si algo falla. */
+    function recortaFondoDeFoto(foto, tol) {
+        var el = foto && (foto._element || (foto.getElement && foto.getElement()));
+        if (!el) return null;
+        var w = el.naturalWidth || el.width || 0;
+        var h = el.naturalHeight || el.height || 0;
+        if (!w || !h) return null;
+        var cv = document.createElement('canvas');
+        cv.width = w;
+        cv.height = h;
+        var cx = cv.getContext('2d', { willReadFrequently: true });
+        try {
+            cx.drawImage(el, 0, 0, w, h);
+        } catch (err) {
+            return null;
+        }
+        var datos;
+        try {
+            datos = cx.getImageData(0, 0, w, h);
+        } catch (err) {
+            return null;
+        }
+        var d = datos.data;
+        var n = w * h;
+        var umbral = Math.max(1, tol) * 2.55;
+        var rem = new Uint8Array(n);
+        var pila = new Int32Array(n);
+        var semillas = [0, w - 1, (h - 1) * w, n - 1];
+        var total = 0;
+        semillas.forEach(function (inicio) {
+            if (d[inicio * 4 + 3] < 8 || rem[inicio]) return;
+            var sr = d[inicio * 4], sg = d[inicio * 4 + 1], sb = d[inicio * 4 + 2];
+            function coincide(i) {
+                var j = i * 4;
+                if (d[j + 3] < 8) return false;
+                return Math.max(Math.abs(d[j] - sr), Math.abs(d[j + 1] - sg), Math.abs(d[j + 2] - sb)) <= umbral;
+            }
+            if (!coincide(inicio)) return;
+            var sp = 0;
+            pila[sp++] = inicio;
+            rem[inicio] = 1;
+            while (sp > 0) {
+                var p = pila[--sp];
+                total++;
+                var px = p % w, py = (p / w) | 0;
+                if (px > 0) {
+                    var izq = p - 1;
+                    if (!rem[izq] && coincide(izq)) { rem[izq] = 1; pila[sp++] = izq; }
+                }
+                if (px < w - 1) {
+                    var der = p + 1;
+                    if (!rem[der] && coincide(der)) { rem[der] = 1; pila[sp++] = der; }
+                }
+                if (py > 0) {
+                    var arr = p - w;
+                    if (!rem[arr] && coincide(arr)) { rem[arr] = 1; pila[sp++] = arr; }
+                }
+                if (py < h - 1) {
+                    var abj = p + w;
+                    if (!rem[abj] && coincide(abj)) { rem[abj] = 1; pila[sp++] = abj; }
+                }
+            }
+        });
+        if (!total) return null;
+        for (var i = 0; i < n; i++) {
+            if (rem[i]) d[i * 4 + 3] = 0;
+        }
+        cx.putImageData(datos, 0, 0);
+        return cv;
+    }
+
+    function quitarFondo() {
+        if (!img) return;
+        if (img.group) {
+            if (window.mostrarAviso) window.mostrarAviso('Suelta la foto de su grupo para quitarle el fondo', 'warning');
+            return;
+        }
+        var inp = $('[data-ed="tol-fondo"]');
+        var tol = parseInt(inp && inp.value, 10);
+        if (!(tol > 0)) tol = 40;
+        var cv = recortaFondoDeFoto(img, tol);
+        if (!cv) {
+            if (window.mostrarAviso) window.mostrarAviso('No se encontró fondo que quitar en las esquinas de la foto', 'warning');
+            return;
+        }
+        var vieja = img;
+        var props = {
+            left: vieja.left, top: vieja.top,
+            scaleX: vieja.scaleX, scaleY: vieja.scaleY,
+            angle: vieja.angle, flipX: vieja.flipX, flipY: vieja.flipY,
+            skewX: vieja.skewX, skewY: vieja.skewY,
+            opacity: vieja.opacity, visible: vieja.visible,
+            originX: vieja.originX, originY: vieja.originY,
+            clipPath: vieja.clipPath, name: vieja.name,
+            selectable: vieja.selectable, evented: vieja.evented
+        };
+        var nueva = new FABRIC_IMG(cv, props);
+        if (vieja.filters && vieja.filters.length) {
+            nueva.filters = vieja.filters.slice();
+            try { nueva.applyFilters(); } catch (err) { }
+        }
+        var idx = canvas.getObjects().indexOf(vieja);
+        quitarPincel();
+        cancelarRecorte();
+        canvas.remove(vieja);
+        if (idx >= 0) canvas.insertAt(nueva, idx); else canvas.add(nueva);
+        canvas.setActiveObject(nueva);
+        canvas.renderAll();
+        img = nueva;
+        if (window.tetGuardarEstado) window.tetGuardarEstado();
+    }
+
     /* ---------- selección ---------- */
     function esFoto(obj) {
         return obj && (obj instanceof FABRIC_IMG || (obj.type === 'image'));
@@ -389,6 +517,7 @@
             case 'voltear-x': img.set('flipX', !img.flipX); break;
             case 'voltear-y': img.set('flipY', !img.flipY); break;
             case 'borrador': alternarBorrador(); return;
+            case 'quitar-fondo': quitarFondo(); return;
             case 'recortar': empezarRecorte(); return;
             case 'aplicar-recorte': aplicarRecorte(); return;
             case 'cancelar-recorte': cancelarRecorte(); return;
@@ -428,6 +557,9 @@
                     if (estadoBorrador && canvas.freeDrawingBrush) {
                         canvas.freeDrawingBrush.plumon = v;
                     }
+                    break;
+                case 'tol-fondo':
+                    if (out) out.textContent = Math.round(v) + ' %';
                     break;
             }
         });

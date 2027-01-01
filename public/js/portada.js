@@ -1,5 +1,5 @@
 /* public/js/portada.js — filtros de la portada (index.html)
-   Diez editores en tarjetas: en un teléfono obligan a hacer scroll y scroll.
+   Editores y herramientas en tarjetas: en un teléfono obligan a hacer scroll y scroll.
    Con los chips se pasa de "todo" a "solo GIF" o "solo imágenes" de un toque.  */
 (function () {
     'use strict';
@@ -13,8 +13,9 @@
     var vacio = document.getElementById('portada-vacio');
     if (!chips.length) return;
 
-    function plural(n, palabra) {
-        return n + (n === 1 ? ' editor' : ' editores');
+    function plural(n) {
+        if (n === tarjetas.length) return '13 editores y 3 herramientas';
+        return n + (n === 1 ? ' resultado' : ' resultados');
     }
 
     chips.forEach(function (chip) {
@@ -35,9 +36,7 @@
                 if (ver) visibles++;
             });
 
-            if (conteo) conteo.textContent = filtro === 'todos'
-                ? plural(tarjetas.length, 'editor')
-                : plural(visibles, 'editor');
+            if (conteo) conteo.textContent = plural(visibles);
             if (vacio) vacio.hidden = visibles > 0;
         });
     });

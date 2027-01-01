@@ -8,7 +8,7 @@
     'use strict';
 
     var FPS = 30;
-    var MAX_NOTICIAS = 12;
+    var MAX_NOTICIAS = 20;
     var FUENTE = '"Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif';
     var BARRA_ANCHO_NAT = 1200;
     var BARRA_ALTO_NAT = 93;
@@ -58,6 +58,22 @@
             texto: '#ffffff', caja: '#07111d'
         }
     ];
+
+    /* Cabeceras personalizadas guardadas desde cabecera.html */
+    if (window.tetCabeceras && window.tetCabeceras.listaParaEditores) {
+        window.tetCabeceras.listaParaEditores().forEach(function (c) {
+            var p = (c.cfg && c.cfg.paleta) || {};
+            BARRAS.push({
+                url: c.url,
+                nombre: 'Cabecera: ' + c.nombre,
+                fondo: p.fondo || '#1d2b43',
+                fondo2: p.fondo2 || '#0b1220',
+                acento: p.acento || '#3ea6ff',
+                texto: p.texto || '#ffffff',
+                caja: p.caja || '#0b0f14'
+            });
+        });
+    }
 
     /* ---------- estado ---------- */
     var noticias = [];
@@ -135,6 +151,8 @@
     var rangoTiempo = document.getElementById('rn-tiempo');
     var reloj = document.getElementById('rn-reloj');
     var inpBarra = document.getElementById('rn-barra');
+    var inpProyecto = document.getElementById('rn-proyecto');
+    var btnCargarProyecto = document.getElementById('rn-cargar-proyecto');
     var inpColoresAuto = document.getElementById('rn-colores-auto');
     var btnAgregar = document.getElementById('rn-agregar');
     var btnVaciar = document.getElementById('rn-vaciar');
@@ -2066,6 +2084,97 @@
         img.src = urlCanvas(url);
     }
 
+    /* ---------- proyectos / guiones guardados ---------- */
+    function proyectosDisponibles() {
+        return (window.TET_REEL_PROYECTOS || []).slice();
+    }
+
+    function pintaSelectProyectos() {
+        if (!inpProyecto) return;
+        var ps = proyectosDisponibles();
+        var html = '<option value="">Guion actual (sin cargar proyecto)</option>';
+        ps.forEach(function (p, i) {
+            html += '<option value="' + esc(p.id || i) + '">' + esc(p.nombre || ('Proyecto ' + (i + 1))) + '</option>';
+        });
+        inpProyecto.innerHTML = html;
+    }
+
+    /* Carga un proyecto completo: cabecera, colores, duración, noticias e
+       imágenes. Cada noticia de un proyecto sin vídeos dura lo mismo
+       (ajustes.hold). Devuelve true si se aplicó. */
+    function cargaProyecto(id) {
+        if (grabando) { aviso('Espera a que termine la grabación', 'warning'); return false; }
+        var ps = proyectosDisponibles();
+        var proy = null;
+        for (var k = 0; k < ps.length; k++) {
+            if (String(ps[k].id || k) === String(id)) { proy = ps[k]; break; }
+        }
+        if (!proy) { aviso('No se encontró el proyecto', 'warning'); return false; }
+        pausar();
+        noticias.forEach(function (c) {
+            if (c.video) {
+                try { c.video.pause(); } catch (e) { }
+                if (c.videoUrl) URL.revokeObjectURL(c.videoUrl);
+            }
+        });
+        if (proy.barra) ajustes.barra = proy.barra;
+        var idx = indiceBarra(ajustes.barra);
+        var b = BARRAS[idx] || BARRAS[0];
+        if (b) {
+            ajustes.barra = b.url;
+            aplicaPaleta(b);
+        }
+        ajustes.coloresAuto = proy.coloresAuto !== false;
+        if (proy.colores) {
+            var cols = proy.colores;
+            if (cols.fondo) ajustes.fondo = cols.fondo;
+            if (cols.fondo2) ajustes.fondo2 = cols.fondo2;
+            if (cols.acento) ajustes.acento = cols.acento;
+            if (cols.texto) ajustes.texto = cols.texto;
+            if (cols.caja) ajustes.caja = cols.caja;
+            ajustes.coloresAuto = false;
+        }
+        var aj = proy.ajustes || {};
+        Object.keys(aj).forEach(function (clave) { ajustes[clave] = aj[clave]; });
+        noticias = (proy.noticias || []).map(function (n) {
+            var c = noticiaVacia(n.titulo || '', n.detalle || '');
+            c.imgUrl = n.img || n.imgUrl || null;
+            c.ajuste = n.ajuste || 'cover';
+            c.modo = n.modo || 'ficha';
+            c.duraVideo = false;
+            return c;
+        });
+        if (!noticias.length) noticias = [noticiaVacia()];
+        noticias.forEach(function (c, i) {
+            if (!c.imgUrl) return;
+            cargaImagen(c.imgUrl, function (img) {
+                c.img = img;
+                pintaMiniatura(i);
+                pintar(tActual);
+            });
+        });
+        if (selFormato && proy.formato) selFormato.value = proy.formato;
+        aplicaFormato();
+        sincronizaControles();
+        pintaSelectBarras();
+        pintaLista();
+        cargaBarra(ajustes.barra);
+        if (inpProyecto) inpProyecto.value = String(proy.id || '');
+        if (proy.musica) {
+            var pista = null;
+            for (var m = 0; m < PISTAS.length; m++) {
+                if (PISTAS[m].id === proy.musica) { pista = PISTAS[m]; break; }
+            }
+            if (pista) eligeMusicaLista(pista);
+        } else {
+            quitaMusica();
+        }
+        actualizaDuracion();
+        tActual = entEfectiva();
+        pintar(tActual);
+        return true;
+    }
+
     function aplicaFormato() {
         var partes = selFormato.value.split('x');
         var w = parseInt(partes[0], 10) || 1080;
@@ -2866,6 +2975,16 @@
 
     if (btnVaciar) btnVaciar.addEventListener('click', vaciaGuion);
 
+    if (btnCargarProyecto) {
+        btnCargarProyecto.addEventListener('click', function () {
+            if (!inpProyecto || !inpProyecto.value) {
+                aviso('Elige un proyecto para cargar', 'warning');
+                return;
+            }
+            cargaProyecto(inpProyecto.value);
+        });
+    }
+
     if (lista) {
         lista.addEventListener('input', function (e) {
             var el = e.target;
@@ -3031,6 +3150,7 @@
     /* ---------- arranque ---------- */
     function arranca() {
         pintaSelectBarras();
+        pintaSelectProyectos();
         sincronizaControles();
         pintaLista();
         pintaListaMusica();
@@ -3043,6 +3163,11 @@
         /* la primera vista muestra la noticia ya entrada, no el lienzo vacío */
         tActual = entEfectiva();
         pintar(tActual);
+        /* ?proyecto=estrenos-anime-dic-2026 carga un guion guardado */
+        try {
+            var mp = /[?&]proyecto=([^&]+)/.exec(location.search || '');
+            if (mp) cargaProyecto(decodeURIComponent(mp[1]));
+        } catch (e) { }
     }
 
     cargarPlantillasData(function () {
@@ -3056,6 +3181,8 @@
         pintar: pintar,
         ir: function (t) { pausar(); tActual = clamp(t, 0, duracionTotal()); pintar(tActual); },
         estado: function () { return { t: tActual, total: duracionTotal(), estado: estadoEn(tActual) }; },
-        noticias: function () { return noticias; }
+        noticias: function () { return noticias; },
+        proyectos: proyectosDisponibles,
+        cargarProyecto: cargaProyecto
     };
 })();

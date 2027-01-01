@@ -1,0 +1,423 @@
+/* Estilos compartidos por las herramientas nuevas:
+   cabecera.html (generador de cabeceras), fondo.html (quitar fondo) y
+   convertir.html (GIF ⇄ MP4). Reutiliza .nt-caja/.nt-tarjeta de noticias.css
+   y los tokens --sh-* de shell.css. */
+
+.herr-layout {
+    display: grid;
+    grid-template-columns: minmax(300px, 430px) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+}
+
+.herr-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.herr-tarjeta {
+    border: 1px solid var(--sh-border);
+    border-radius: .8rem;
+    background: rgba(255, 255, 255, .025);
+    padding: .9rem 1rem;
+}
+
+.herr-tarjeta-tit {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    margin: 0 0 .65rem;
+    font-size: 1rem;
+    color: var(--sh-text);
+}
+
+.herr-tarjeta-tit i {
+    color: var(--sh-accent);
+}
+
+.herr-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .65rem;
+}
+
+.herr-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .65rem;
+}
+
+.herr-color {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    min-height: 42px;
+    padding: .25rem .5rem;
+    border: 1px solid var(--sh-border);
+    border-radius: .5rem;
+    background: var(--sh-input-bg);
+}
+
+.herr-color input[type="color"] {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: .35rem;
+    background: none;
+    cursor: pointer;
+}
+
+.herr-color span {
+    font-size: .82rem;
+    line-height: 1.15;
+    color: var(--sh-text);
+    opacity: .9;
+}
+
+.herr-canvas-wrap {
+    position: relative;
+    border: 1px solid var(--sh-border);
+    border-radius: .6rem;
+    background:
+        conic-gradient(#2b3340 25%, #212832 0 50%, #2b3340 0 75%, #212832 0) 0 0 / 22px 22px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 140px;
+}
+
+.herr-canvas-wrap canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+.herr-canvas-wrap canvas.cab-lienzo {
+    width: 100%;
+    background: #05080f;
+}
+
+.herr-canvas-wrap.fondo-lienzo-wrap {
+    padding: .5rem;
+    max-height: 70vh;
+    overflow: auto;
+}
+
+.herr-canvas-wrap.fondo-lienzo-wrap canvas {
+    max-height: 66vh;
+    width: auto;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.herr-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: .75rem;
+}
+
+.herr-acciones .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    min-height: 42px;
+}
+
+.herr-estado {
+    margin: .5rem 0 0;
+    font-size: .84rem;
+    color: var(--sh-text);
+    opacity: .82;
+    min-height: 1.2em;
+}
+
+.herr-estado.is-ok { color: #69db7c; opacity: 1; }
+.herr-estado.is-error { color: #ff8787; opacity: 1; }
+.herr-estado.is-aviso { color: #ffd43b; opacity: 1; }
+
+.herr-lista {
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+}
+
+.herr-item {
+    display: flex;
+    flex-direction: column;
+    gap: .45rem;
+    padding: .6rem;
+    border: 1px solid var(--sh-border);
+    border-radius: .6rem;
+    background: rgba(0, 0, 0, .14);
+}
+
+.herr-item.is-activo {
+    border-color: var(--sh-accent);
+    box-shadow: 0 0 0 1px var(--sh-accent);
+}
+
+.herr-item-thumb {
+    border-radius: .35rem;
+    overflow: hidden;
+    background: #05080f;
+    line-height: 0;
+}
+
+.herr-item-thumb img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.herr-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: .1rem;
+    min-width: 0;
+}
+
+.herr-item-info strong {
+    font-size: .9rem;
+    color: var(--sh-text);
+    overflow-wrap: anywhere;
+}
+
+.herr-item-info span {
+    font-size: .76rem;
+    color: var(--sh-text);
+    opacity: .65;
+    overflow-wrap: anywhere;
+}
+
+.herr-item-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+}
+
+.herr-item-acciones .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    min-height: 34px;
+    font-size: .76rem;
+}
+
+.herr-vacio {
+    font-size: .85rem;
+    color: var(--sh-text);
+    opacity: .65;
+    margin: .25rem 0 0;
+}
+
+.herr-ayuda {
+    margin: .35rem 0 0;
+    font-size: .82rem;
+    line-height: 1.45;
+    color: var(--sh-text);
+    opacity: .72;
+}
+
+.herr-ayuda code {
+    color: var(--sh-accent);
+}
+
+.herr-preview-datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    margin-top: .6rem;
+    font-size: .8rem;
+    color: var(--sh-text);
+    opacity: .8;
+}
+
+.herr-preview-datos span {
+    padding: .12rem .5rem;
+    border: 1px solid var(--sh-border);
+    border-radius: 999px;
+}
+
+/* ---------- pestañas de convertir.html ---------- */
+.herr-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: .9rem;
+}
+
+.herr-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 42px;
+    padding: .45rem .9rem;
+    border: 1px solid var(--sh-border);
+    border-radius: .6rem;
+    background: var(--sh-input-bg);
+    color: var(--sh-text);
+    font-size: .88rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.herr-tab.is-activo {
+    border-color: var(--sh-accent);
+    color: #fff;
+    background: rgba(62, 166, 255, .18);
+}
+
+.herr-panel[hidden] { display: none !important; }
+
+.herr-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    min-height: 110px;
+    padding: 1rem;
+    border: 1.5px dashed var(--sh-border);
+    border-radius: .7rem;
+    background: var(--sh-input-bg);
+    color: var(--sh-text);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+}
+
+.herr-drop:hover,
+.herr-drop.is-sobre {
+    border-color: var(--sh-accent);
+    background: rgba(62, 166, 255, .08);
+}
+
+.herr-drop i {
+    font-size: 1.5rem;
+    color: var(--sh-accent);
+}
+
+.herr-drop small {
+    opacity: .7;
+    font-size: .78rem;
+}
+
+.herr-media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 160px;
+    max-height: 420px;
+    padding: .5rem;
+    border: 1px solid var(--sh-border);
+    border-radius: .6rem;
+    background: #05080f;
+    overflow: hidden;
+}
+
+.herr-media img,
+.herr-media video {
+    max-width: 100%;
+    max-height: 400px;
+    display: block;
+    border-radius: .3rem;
+}
+
+.herr-progreso {
+    height: 14px;
+    margin-top: .6rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .08);
+    overflow: hidden;
+}
+
+.herr-progreso-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #3ea6ff, #74c0fc);
+    transition: width .12s linear;
+}
+
+.herr-resultado {
+    margin-top: .75rem;
+    padding: .7rem;
+    border: 1px solid var(--sh-border);
+    border-radius: .6rem;
+    background: rgba(0, 0, 0, .14);
+}
+
+.herr-resultado-meta {
+    font-size: .82rem;
+    color: var(--sh-text);
+    opacity: .8;
+    margin: .5rem 0 0;
+}
+
+.herr-resultado .herr-media img,
+.herr-resultado .herr-media video {
+    width: 100%;
+    max-height: 340px;
+    object-fit: contain;
+}
+
+.herr-resultado .herr-acciones {
+    margin-top: .6rem;
+}
+
+.herr-fila {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+}
+
+.herr-fila > * { flex: 1 1 140px; }
+
+.herr-pinceles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+
+.herr-pinceles .btn {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+}
+
+.herr-pinceles .btn.is-activo {
+    border-color: var(--sh-accent);
+    background: rgba(62, 166, 255, .2);
+    color: #fff;
+}
+
+.nt-caja .herr-lista .btn-outline-secondary,
+.nt-caja .herr-acciones .btn-outline-secondary,
+.nt-caja .herr-pinceles .btn-outline-secondary,
+.nt-caja .herr-tab {
+    color: var(--sh-text);
+}
+
+@media (max-width: 991.98px) {
+    .herr-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .herr-grid-2,
+    .herr-grid-3 {
+        grid-template-columns: 1fr 1fr;
+    }
+    .herr-item-acciones .btn span {
+        display: none;
+    }
+}
