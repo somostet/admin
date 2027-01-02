@@ -776,7 +776,10 @@
             var img = new Image();
             img.onload = function () {
                 if (token !== pintaToken) return;
-                var maxW = Math.max(200, wrapLi.clientWidth - 14);
+                var estiloWrap = getComputedStyle(wrapLi);
+                var relleno = (parseFloat(estiloWrap.paddingLeft) || 0) +
+                    (parseFloat(estiloWrap.paddingRight) || 0);
+                var maxW = Math.max(200, wrapLi.clientWidth - relleno - 4);
                 var maxH = 520;
                 var esc = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight, 1);
                 var w = Math.max(1, Math.round(img.naturalWidth * esc));

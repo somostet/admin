@@ -47,7 +47,7 @@ salida y una descripción de una línea, más filtros (Todos · Imágenes · GIF
 Vídeo · Collage) y los tres pasos del flujo. En el móvil son dos columnas y la tarjeta
 entera es pulsable. `public/js/portada.js` solo se ocupa de los filtros.
 
-Las capturas de las tarjetas pesan 186 KB en total (eran 413 KB): se generan con
+Las capturas de las tarjetas pesan unos 464 KB en total: se generan con
 
 ```bash
 powershell -ExecutionPolicy Bypass -File tools/optimizar-imagenes-portada.ps1
@@ -194,9 +194,18 @@ navegador.
     también cuando cambia el área de trabajo, por ejemplo al abrir el dock.
 - **Edición de imagen** (`editar.js`, compartido por los 5 editores Fabric):
   girar 90°, voltear horizontal/vertical, brillo/contraste/saturación con reset,
-  **borrador** con tamaño y plumón (borde suave), y **recortar** arrastrando un
-  marco. Todo deshacible. El panel aparece en el dock solo cuando hay una foto
+  **borrador** con tamaño y plumón (borde suave), **recortar** arrastrando un
+  marco y **quitar fondo** (varita, pincel borrar/restaurar y PNG transparente).
+  Todo deshacible. El panel aparece en el dock solo cuando hay una foto
   seleccionada.
+- **Insignias «Disponible en…»** (`public/img/bars/disponible_*.png`, 1200×500
+  con alfa): pack al estilo de `disponible_disney.webp` (cinta roja con
+  triángulo de play y cinta inferior del color de la marca) para plataformas
+  (Netflix, Disney+, HBO Max, Prime Video, Apple TV+, Movistar+, Filmin,
+  Crunchyroll y SkyShowtime), cine (cines) y tiendas de juegos (Steam, PlayStation
+  Store, Xbox, Nintendo eShop, Epic Games y GOG). La galería de `tet1.html` las
+  agrupa en «Plataformas», «Cine» y «Tiendas de juegos»; se insertan en el lienzo
+  con un toque.
 - **Collage** (`collage.html` + `collage.js`): plantillas con celdas (1, 2, 3,
   4, 5, 6 fotos y diseños de revista). Tocas una celda para elegirla y luego
   pones la foto desde **Galería**, **Cargar** o Ctrl+V — la galería no se abre
